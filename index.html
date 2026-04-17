@@ -744,24 +744,46 @@
         const allLabels = questionBlock.querySelectorAll('label');
         allLabels.forEach(l => {
             l.classList.remove('bg-zinc-800/80', 'border-zinc-600', 'border-emerald-500/50', 'border-red-500/50');
-            l.querySelector('.w-5').classList.remove('bg-zinc-100', 'border-zinc-100', 'text-zinc-900', 'text-emerald-500', 'text-red-500');
-            l.querySelector('i').classList.remove('opacity-100');
-            l.querySelector('i').setAttribute('data-lucide', 'check');
+            const iconContainer = l.querySelector('.w-5');
+            iconContainer.classList.remove('bg-zinc-100', 'border-zinc-100', 'text-zinc-900', 'text-emerald-500', 'text-red-500', 'bg-orange-500', 'border-orange-500');
+            const icon = l.querySelector('i');
+            icon.classList.remove('opacity-100', 'text-emerald-400', 'text-red-400', 'text-white');
+            icon.setAttribute('data-lucide', 'check');
+            
+            const explanation = l.querySelector('.explanation-text');
+            if (explanation) {
+                explanation.classList.add('hidden');
+                explanation.textContent = '';
+                explanation.classList.remove('text-emerald-400', 'text-red-400');
+            }
         });
 
         label.classList.add('bg-zinc-800/80', 'border-zinc-600');
         const iconContainer = label.querySelector('.w-5');
         const icon = label.querySelector('i');
+        const explanation = label.querySelector('.explanation-text');
+        
         icon.classList.add('opacity-100');
+        iconContainer.classList.add('border-orange-500'); // Always show orange border when selected if not using peer-checked classes correctly in JS
 
         if (input.value === 'true') {
             label.classList.add('border-emerald-500/50');
             icon.setAttribute('data-lucide', 'check');
             icon.classList.add('text-emerald-400');
+            if (explanation) {
+                explanation.textContent = msgCorrect;
+                explanation.classList.remove('hidden');
+                explanation.classList.add('text-emerald-400');
+            }
         } else {
             label.classList.add('border-red-500/50');
             icon.setAttribute('data-lucide', 'x');
             icon.classList.add('text-red-400');
+            if (explanation) {
+                explanation.textContent = msgIncorrect;
+                explanation.classList.remove('hidden');
+                explanation.classList.add('text-red-400');
+            }
         }
         lucide.createIcons();
     };
@@ -837,10 +859,13 @@
                                      ${q.options.map((opt, oIndex) => `
                                          <label class="flex items-start gap-3 cursor-pointer group p-3 rounded-lg border border-transparent hover:bg-zinc-900/40 transition-all">
                                              <input type="radio" name="quiz-${module.week}-${qIndex}" value="${opt.correct}" class="hidden peer" onchange="handleQuizAnswer(this, '${t.ui.correctMsg}', '${t.ui.incorrectMsg}')" />
-                                             <div class="w-5 h-5 rounded border border-zinc-600 flex items-center justify-center mt-0.5 transition-colors flex-shrink-0">
-                                                 <i data-lucide="check" class="w-3.5 h-3.5 text-zinc-900 opacity-0 transition-opacity"></i>
+                                             <div class="w-5 h-5 rounded border border-zinc-600 flex items-center justify-center mt-0.5 transition-colors flex-shrink-0 peer-checked:bg-orange-500 peer-checked:border-orange-500">
+                                                 <i data-lucide="check" class="w-3.5 h-3.5 text-white opacity-0 transition-opacity"></i>
                                              </div>
-                                             <span class="text-zinc-400 group-hover:text-zinc-300 peer-checked:text-zinc-100 transition-colors leading-snug select-none">${opt.text}</span>
+                                             <div class="flex-1">
+                                                 <span class="text-zinc-400 group-hover:text-zinc-300 peer-checked:text-zinc-100 transition-colors leading-snug select-none block">${opt.text}</span>
+                                                 <div class="explanation-text text-xs mt-1 hidden"></div>
+                                             </div>
                                          </label>
                                      `).join('')}
                                  </div>`;
