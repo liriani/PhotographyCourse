@@ -1,1 +1,915 @@
-console.log('Happy developing ✨')
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DK Masterclass de Fotografia</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #3f3f46; border-radius: 20px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #52525b; }
+
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+
+        /* Interactive Exercises Styles */
+        .focus-canvas { cursor: crosshair; }
+        .focus-marker {
+            position: absolute; width: 30px; height: 30px; border: 2px solid #ef4444; border-radius: 50%;
+            transform: translate(-50%, -50%); pointer-events: none; animation: pop 0.3s ease-out;
+        }
+        .focus-marker.success { border-color: #10b981; background: rgba(16, 185, 129, 0.2); }
+
+        .thirds-grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; pointer-events: none; }
+        .thirds-grid div { border: 1px dashed rgba(255,255,255,0.2); }
+        .thirds-point { position: absolute; width: 40px; height: 40px; transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; pointer-events: auto; transition: all 0.2s; }
+        .thirds-point:hover { background: rgba(244, 244, 245, 0.2); border: 2px solid #e4e4e7; }
+
+        /* Drag & Drop and Inline Blank Styles - Clean Theme */
+        .word-pill { cursor: grab; }
+        .word-pill:active { cursor: grabbing; opacity: 0.8; transform: scale(0.95); }
+        .word-pill.dragging { opacity: 0.4; border-style: dashed; }
+
+        .inline-blank {
+            display: inline-block; min-width: 90px; height: 32px; vertical-align: middle;
+            background: rgba(39, 39, 42, 0.5); border: 1px solid rgba(82, 82, 91, 0.5);
+            border-radius: 6px; text-align: center; line-height: 30px; color: #a1a1aa;
+            font-size: 14px; font-family: monospace; transition: all 0.2s; padding: 0 12px; margin: 0 4px;
+        }
+        .inline-blank.drag-over { background: rgba(63, 63, 70, 0.8); border-color: #d4d4d8; border-style: dashed; }
+        .inline-blank.success { background: rgba(39, 39, 42, 0.8); border-color: #10b981; color: #10b981; }
+        .inline-blank.error { background: rgba(39, 39, 42, 0.8); border-color: #ef4444; color: #ef4444; animation: shake 0.3s; }
+
+        /* Inline Select Style - Clean Theme */
+        .inline-select {
+            display: inline-block; vertical-align: middle; margin: 0 4px;
+            background: rgba(39, 39, 42, 0.5); border: 1px solid rgba(82, 82, 91, 0.5);
+            border-radius: 6px; padding: 2px 8px; color: #e4e4e7; outline: none;
+            font-size: 14px; font-family: monospace; cursor: pointer; appearance: auto;
+            transition: all 0.3s;
+        }
+        .inline-select:focus { border-color: #d4d4d8; box-shadow: 0 0 0 2px rgba(212, 212, 216, 0.1); }
+        .inline-select.success { border-color: #10b981; color: #10b981; }
+        .inline-select.error { border-color: #ef4444; color: #ef4444; }
+
+        @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    </style>
+</head>
+<body class="flex h-screen bg-zinc-950 text-zinc-300 font-sans overflow-hidden">
+
+<!-- Mobile Header -->
+<div class="md:hidden fixed top-0 left-0 right-0 h-16 bg-zinc-950 border-b border-zinc-800 flex items-center justify-between px-4 z-50">
+    <div class="flex items-center gap-2 text-zinc-100 font-bold">
+        <i data-lucide="aperture" class="w-5 h-5 text-amber-500"></i>
+        <span id="mobile-app-title">DK Self-Learn</span>
+    </div>
+    <div class="flex items-center gap-3">
+        <select class="lang-select bg-zinc-900 text-xs text-zinc-300 border border-zinc-800 rounded py-1 px-2 outline-none font-medium cursor-pointer">
+            <option value="en">EN</option>
+            <option value="pt" selected>PT</option>
+            <option value="es">ES</option>
+        </select>
+        <button id="mobile-menu-btn" class="text-zinc-400 hover:text-white">
+            <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-zinc-950 border-r border-zinc-800 flex flex-col transition-transform duration-300 ease-in-out -translate-x-full md:translate-x-0">
+    <div class="p-6 hidden md:flex items-center justify-between border-b border-zinc-800/50">
+        <div class="flex items-center gap-3 text-zinc-100">
+            <i data-lucide="aperture" class="w-6 h-6 text-amber-500"></i>
+            <h1 id="desktop-app-title" class="font-semibold text-base leading-tight whitespace-pre-line">Digital Photo<br>Masterclass</h1>
+        </div>
+        <select class="lang-select bg-zinc-900 text-xs text-zinc-300 border border-zinc-800 rounded py-1 px-2 outline-none cursor-pointer font-medium">
+            <option value="en">EN</option>
+            <option value="pt" selected>PT</option>
+            <option value="es">ES</option>
+        </select>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="p-6 border-b border-zinc-800/50 pt-20 md:pt-6">
+        <div class="flex justify-between text-xs mb-2 text-zinc-500 font-medium uppercase tracking-wider">
+            <span id="progress-text-label">Progresso do Curso</span>
+            <span id="progress-percentage">0%</span>
+        </div>
+        <div class="h-1.5 w-full bg-zinc-900 rounded-full overflow-hidden">
+            <div id="progress-bar-fill" class="h-full bg-amber-500 transition-all duration-500 ease-out rounded-full" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- Navigation List -->
+    <div id="sidebar-nav-list" class="flex-1 overflow-y-auto p-4 space-y-1 custom-scrollbar"></div>
+</div>
+
+<!-- Main Content Area -->
+<div class="flex-1 overflow-y-auto bg-zinc-950 pt-16 md:pt-0 relative custom-scrollbar">
+    <div class="max-w-3xl mx-auto p-6 md:p-10 pb-24">
+
+        <!-- Header -->
+        <div class="mb-10 pb-6 border-b border-zinc-800/50">
+            <span id="week-label" class="text-amber-500 font-mono text-xs tracking-widest uppercase mb-3 block">Semana 1</span>
+            <h2 id="module-title" class="text-3xl md:text-4xl font-bold text-zinc-100 tracking-tight">Fazendo Suas Primeiras Fotos</h2>
+        </div>
+
+        <!-- 1. The Concept -->
+        <div class="mb-10">
+            <h3 class="text-lg font-medium text-zinc-100 mb-4 flex items-center gap-2">
+                <i data-lucide="book-open" class="w-5 h-5 text-zinc-500"></i>
+                <span id="lbl-concept">O Conceito</span>
+            </h3>
+            <div id="module-theory" class="bg-zinc-900/40 rounded-xl p-5 md:p-6 border border-zinc-800/50 leading-relaxed text-zinc-300 text-[1.05rem]"></div>
+        </div>
+
+        <!-- 2. Step by Step -->
+        <div id="steps-container" class="mb-10 hidden">
+            <h3 class="text-lg font-medium text-zinc-100 mb-4 flex items-center gap-2">
+                <i data-lucide="list-ordered" class="w-5 h-5 text-zinc-500"></i>
+                <span id="lbl-howitworks">Como Funciona (Passo a Passo)</span>
+            </h3>
+            <div class="bg-zinc-900/40 rounded-xl p-5 md:p-6 border border-zinc-800/50">
+                <ul id="module-steps" class="space-y-4 text-zinc-300">
+                    <!-- Filled by JS -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. Why it matters -->
+        <div id="why-container" class="mb-10 hidden">
+            <h3 class="text-lg font-medium text-zinc-100 mb-4 flex items-center gap-2">
+                <i data-lucide="target" class="w-5 h-5 text-zinc-500"></i>
+                <span id="lbl-whyitmatters">Por que isso importa?</span>
+            </h3>
+            <div class="bg-zinc-900/40 rounded-xl p-5 md:p-6 border border-zinc-800/50">
+                <p id="module-why" class="text-zinc-300 leading-relaxed"></p>
+            </div>
+        </div>
+
+        <!-- Theory Extensions (Deep Dive, Pro Tip, Mistakes) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+
+            <!-- Pro Tip Section -->
+            <div class="bg-zinc-900/30 rounded-xl p-5 border border-zinc-800/60 relative overflow-hidden hidden" id="pro-tip-container">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-zinc-500 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <h4 id="pro-tip-title" class="text-zinc-100 font-medium mb-1">Dica de Ouro</h4>
+                        <p id="module-pro-tip" class="text-sm text-zinc-400 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Mistakes Section -->
+            <div class="bg-zinc-900/30 rounded-xl p-5 border border-zinc-800/60 relative overflow-hidden hidden" id="mistakes-container">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-zinc-500 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <h4 id="mistakes-title" class="text-zinc-100 font-medium mb-1">Erros Comuns</h4>
+                        <p id="module-mistakes" class="text-sm text-zinc-400 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- EXERCISE CONTAINER -->
+        <div id="exercise-container" class="mb-10 hidden bg-zinc-900/40 rounded-xl p-5 md:p-6 border border-zinc-800/50">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- Interactive Simulator Component -->
+        <div id="simulator-container" class="mb-10 hidden">
+            <h3 class="text-lg font-medium text-zinc-100 mb-2 flex items-center gap-2">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5 text-amber-500"></i>
+                <span id="sim-title">Simulador de Câmera</span>
+            </h3>
+            <p id="sim-subtitle" class="text-sm text-zinc-500 mb-5">Ajuste os controles para ver o impacto.</p>
+
+            <div class="bg-zinc-900/30 rounded-xl p-5 border border-zinc-800/60">
+                <div class="relative w-full h-64 md:h-[400px] bg-black rounded-lg overflow-hidden border border-zinc-800 mb-6">
+                    <img id="sim-bg" src="" alt="Background" class="absolute inset-0 w-full h-full object-cover scale-105 transition-all duration-300" />
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <img id="sim-fg" src="" alt="Subject" class="w-40 h-40 md:w-56 md:h-56 rounded-full border border-white/10 object-cover shadow-2xl transition-all duration-300" />
+                    </div>
+                    <div class="absolute bottom-0 inset-x-0 p-4 flex justify-between items-end text-zinc-300 font-mono text-xs md:text-sm bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent">
+                        <div class="flex gap-4 items-center">
+                            <span id="hud-aperture">f/8</span>
+                            <span id="hud-shutter">1/125</span>
+                            <span id="hud-iso">ISO 100</span>
+                        </div>
+                        <div id="hud-ev-container" class="font-medium flex items-center gap-2">
+                            <span id="hud-ev-val">0 EV</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 px-2">
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-end">
+                            <label class="text-xs text-zinc-500 font-medium tracking-wide uppercase"><span id="lbl-aperture">Abertura</span></label>
+                            <span id="val-aperture" class="text-amber-500 font-mono text-xs">f/8</span>
+                        </div>
+                        <input type="range" id="input-aperture" min="0" max="8" value="5" class="w-full accent-amber-500 h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer" />
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-end">
+                            <label class="text-xs text-zinc-500 font-medium tracking-wide uppercase"><span id="lbl-shutter">Obturador</span></label>
+                            <span id="val-shutter" class="text-amber-500 font-mono text-xs">1/125</span>
+                        </div>
+                        <input type="range" id="input-shutter" min="0" max="10" value="3" class="w-full accent-amber-500 h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer" />
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-end">
+                            <label class="text-xs text-zinc-500 font-medium tracking-wide uppercase"><span>ISO</span></label>
+                            <span id="val-iso" class="text-amber-500 font-mono text-xs">100</span>
+                        </div>
+                        <input type="range" id="input-iso" min="0" max="6" value="0" class="w-full accent-amber-500 h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment Section -->
+        <div class="mt-12 pt-8 border-t border-zinc-800/50">
+            <h3 class="text-lg font-medium text-zinc-100 mb-3 flex items-center gap-2">
+                <i data-lucide="camera" class="w-5 h-5 text-zinc-500"></i>
+                <span id="assignment-title">Tarefa Prática</span>
+            </h3>
+            <p id="module-assignment" class="text-zinc-400 mb-6 leading-relaxed"></p>
+
+            <button id="complete-btn" class="px-6 py-2.5 rounded-lg flex items-center gap-2.5 text-sm font-medium transition-colors">
+                <i data-lucide="check" id="complete-icon" class="w-4 h-4"></i>
+                <span id="complete-text">Marcar como Concluído</span>
+            </button>
+        </div>
+
+        <!-- Footer Navigation -->
+        <div class="mt-16 flex justify-between items-center">
+            <button id="btn-prev" class="text-zinc-500 hover:text-zinc-300 disabled:opacity-30 font-medium text-sm transition-colors flex items-center gap-2">
+                &larr; <span id="txt-prev">Semana Anterior</span>
+            </button>
+            <button id="btn-next" class="text-amber-500 hover:text-amber-400 disabled:opacity-30 font-medium text-sm transition-colors flex items-center gap-2">
+                <span id="txt-next">Próxima Semana</span> &rarr;
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- Application Logic -->
+<script>
+    const translations = {
+        en: {
+            ui: {
+                appTitleMobile: "DK Self-Learn", appTitleDesktop: "Digital Photo\nMasterclass",
+                courseProgress: "Course Progress", week: "Week",
+                concept: "The Concept", howItWorks: "How It Works (Step by Step)", whyItMatters: "Why it Matters",
+                proTip: "Pro Tip", mistakes: "Common Mistakes",
+                interactiveSim: "Camera Simulator",
+                simTargetW2: "Balance the 3 settings to reach 0 EV for perfect exposure.",
+                simTargetW3: "Open the aperture (e.g., f/1.4) to blur the background.",
+                simTargetW4: "Use a slow shutter to blur the runner, or a fast one to freeze them.",
+                practicalAssignment: "Practical Assignment", markComplete: "Mark as Complete", completed: "Completed",
+                prevWeek: "Previous", nextWeek: "Next", aperture: "Aperture", shutter: "Shutter",
+                exFocusTitle: "Focus Canvas Exercise", exFocusInst: "Click on the image where you think the main focus point should be.",
+                exThirdsTitle: "Rule of Thirds Drag & Drop", exThirdsInst: "Click on one of the 4 grid intersections to place the subject perfectly.",
+                challenges: "KNOWLEDGE CHECK", wordBank: "WORD BANK (DRAG TO FILL)",
+                correctMsg: "Correct", incorrectMsg: "Try again"
+            },
+            modules: [
+                { week: 1, title: "Making Your First Photos", icon: "camera",
+                    theory: "Photography simply means 'drawing with light'. A camera is essentially a dark box with a small hole that lets light in to record an image.",
+                    steps: [
+                        "Light enters through the **Lens** (which acts like the pupil of an eye).",
+                        "The light hits a mechanical door called the **Shutter** (like an eyelid).",
+                        "When you press the button, the shutter opens briefly, allowing light to hit the **Sensor** (the retina).",
+                        "The sensor converts that light into digital data, creating your photo."
+                    ],
+                    whyItMatters: "Realizing that your camera is just a light-gathering tool helps you focus on what actually matters: finding good light before even lifting the camera.",
+                    proTip: "Always clean your lens with a proper microfiber cloth before shooting. Smudges scatter light and ruin contrast.",
+                    mistakes: "Shooting with the sun directly behind the subject without knowing how to compensate, resulting in an entirely dark silhouette.",
+                    assignment: "Take 20 photos of your immediate surroundings. Focus strictly on finding interesting light.", showSimulator: false,
+                    exercise: { type: 'focus', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80', targetX: 50, targetY: 45, radius: 20 },
+                    challenges: [
+                        { type: 'checkbox', question: "What does the word 'photography' literally mean?", options: [{text: "Drawing with light", correct: true}, {text: "Painting with colors", correct: false}, {text: "Capturing time", correct: false}, {text: "Freezing motion", correct: false}] },
+                        { type: 'dropdown', parts: ["The mechanical door that opens to let light hit the sensor is the ", {options: ["Viewfinder", "Shutter", "Flash", "Battery"], answer: "Shutter"}, "."] },
+                        { type: 'dragdrop', wordBank: ["Light", "Sensor", "Lens", "Shutter"], parts: ["Photography is capturing the ", {answer: "Light"}, " that passes through the ", {answer: "Lens"}, " and hits the ", {answer: "Sensor"}, "."] }
+                    ]
+                },
+                { week: 2, title: "Understanding Exposure", icon: "sun",
+                    theory: "Exposure refers to how bright or dark your photo is. Achieving 'perfect exposure' means balancing three pillars: Aperture, Shutter Speed, and ISO.",
+                    steps: [
+                        "**Aperture** controls the SIZE of the lens opening (like a faucet letting water flow).",
+                        "**Shutter Speed** controls the TIME the door stays open (how long the faucet is running).",
+                        "**ISO** controls the SENSITIVITY of the sensor.",
+                        "If you change one setting, you must adjust another in the opposite direction to keep the same exposure."
+                    ],
+                    whyItMatters: "This is the mathematical foundation of photography. Mastering it liberates you from Auto mode.",
+                    proTip: "Use the built-in Light Meter (EV meter). When the dial is at '0', your camera thinks the exposure is perfectly balanced.",
+                    mistakes: "Relying entirely on Auto mode and wondering why a beautiful white snow scene looks completely gray.",
+                    assignment: "Use the Camera Simulator below to find 3 different perfect exposure combinations.", showSimulator: true,
+                    challenges: [
+                        { type: 'checkbox', question: "What happens if you widen the aperture without changing other settings?", options: [{text: "The image becomes brighter", correct: true}, {text: "The image becomes darker", correct: false}, {text: "The image turns black and white", correct: false}, {text: "The camera battery dies", correct: false}] },
+                        { type: 'dragdrop', wordBank: ["ISO", "Aperture", "Shutter"], parts: ["To freeze a running dog, you must use a fast ", {answer: "Shutter"}, " speed, and likely increase the ", {answer: "ISO"}, " to compensate."] }
+                    ]
+                },
+                { week: 3, title: "Focus & Depth of Field", icon: "crosshair",
+                    theory: "Aperture controls much more than just light; it fundamentally controls 'Depth of Field' (how much of the background is blurry).",
+                    steps: [
+                        "Select Aperture Priority mode (A or Av) on your camera.",
+                        "Choose a large aperture (small number like f/1.4 or f/2.8) for a shallow plane of focus.",
+                        "Choose a small aperture (large number like f/11 or f/16) to keep everything from front to back sharp.",
+                        "Ensure your focus point is exactly on your main subject."
+                    ],
+                    whyItMatters: "Depth of field is the easiest way to make your photos look 'professional'. Blurring a distracting background immediately draws the viewer's eye exactly where you want it.",
+                    proTip: "In portraits with a shallow depth of field, always place your single focus point precisely on the subject's closest eye.",
+                    mistakes: "Using f/1.4 for a large group photo, resulting in only the front person being sharp while the rest are blurry.",
+                    assignment: "Using the simulator, create a portrait with a blurry background, then a sharp landscape.", showSimulator: true,
+                    challenges: [
+                        { type: 'dropdown', parts: ["To get a very blurry background, you should use an aperture like ", {options: ["f/1.4", "f/8", "f/16", "f/22"], answer: "f/1.4"}, "."] },
+                        { type: 'checkbox', question: "Which lens type generally creates more background compression (making it look closer and blurrier)?", options: [{text: "Telephoto (e.g., 200mm)", correct: true}, {text: "Wide Angle (e.g., 16mm)", correct: false}, {text: "Fisheye", correct: false}, {text: "Macro", correct: false}] }
+                    ]
+                },
+                { week: 4, title: "Freezing Motion", icon: "settings",
+                    theory: "Shutter speed dictates how motion is captured. It can either freeze a fast-moving object mid-air or let it blur across the frame.",
+                    steps: [
+                        "Switch your camera to Shutter Priority mode (S or Tv).",
+                        "To completely freeze action, select a speed of 1/500s or faster.",
+                        "To imply motion (like a flowing waterfall), use a slow speed like 1/15s or 1 second.",
+                        "Keep the camera incredibly steady when using slow shutter speeds."
+                    ],
+                    whyItMatters: "Motion conveys energy. Being able to choose whether to freeze a bird's wings perfectly sharp or blur the lights of moving cars gives you immense creative power over time itself.",
+                    proTip: "Use 'Panning': set a shutter speed around 1/30s and smoothly follow a moving car with your camera. The car stays sharp, but the background blurs!",
+                    mistakes: "Using a slow shutter speed indoors by accident and assuming your expensive lens is 'soft' because everything looks slightly blurry.",
+                    assignment: "Set a fast shutter speed to freeze motion. Then try panning.", showSimulator: true,
+                    challenges: [
+                        { type: 'checkbox', question: "To completely freeze a fast-moving car, which shutter speed is most appropriate?", options: [{text: "1/1000s", correct: true}, {text: "1/30s", correct: false}, {text: "1/2s", correct: false}, {text: "5 seconds", correct: false}] },
+                        { type: 'dragdrop', wordBank: ["Panning", "Freezing", "Zooming", "Focusing"], parts: ["Moving your camera along with a subject at a slow shutter speed to blur the background is called ", {answer: "Panning"}, "."] }
+                    ]
+                },
+                { week: 5, title: "Composition: Rule of Thirds", icon: "image",
+                    theory: "The Rule of Thirds involves mentally dividing your frame into a 3x3 grid. Placing subjects on these lines or intersections creates a more engaging photograph.",
+                    steps: [
+                        "Turn on the 'Grid' display feature on your camera or smartphone.",
+                        "Identify the most important element of your scene.",
+                        "Move your camera until that element rests exactly on one of the four intersection points.",
+                        "Ensure horizons align with either the top or bottom horizontal line, not the middle."
+                    ],
+                    whyItMatters: "Placing subjects dead-center often feels static. The intersections of the rule of thirds grid create dynamic visual tension.",
+                    proTip: "Rules are meant to be broken once you master them. Perfect symmetry can be powerful if intentional.",
+                    mistakes: "Putting the horizon line dead in the middle of a landscape photo without a specific reason.",
+                    assignment: "Turn on your camera's grid display. Take 5 photos using the intersections.", showSimulator: false,
+                    exercise: { type: 'thirds', img: 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?auto=format&fit=crop&w=600&q=80', target: 'tr' },
+                    challenges: [
+                        { type: 'dropdown', parts: ["The Rule of Thirds divides the frame into a ", {options: ["2x2", "3x3", "4x4", "Golden"], answer: "3x3"}, " grid."] },
+                        { type: 'checkbox', question: "What compositional technique uses natural elements like roads to guide the viewer's eye?", options: [{text: "Leading Lines", correct: true}, {text: "Color Blocking", correct: false}, {text: "Focus Peaking", correct: false}, {text: "Overexposure", correct: false}] }
+                    ]
+                },
+                { week: 6, title: "Natural Light", icon: "sun", theory: "Golden hour provides warm directional light.", showSimulator: false },
+                { week: 7, title: "Achieving Contrast", icon: "aperture", theory: "Contrast is the visual ratio between highlights and shadows.", showSimulator: false },
+                { week: 8, title: "Lessons in Colour", icon: "palette", theory: "Colors evoke powerful emotions.", showSimulator: false },
+                { week: 9, title: "Low Light", icon: "moon", theory: "When ambient light drops, you must compensate.", showSimulator: false },
+                { week: 10, title: "The Final Project", icon: "check-circle", theory: "Photography is ultimately about storytelling.", showSimulator: false }
+            ]
+        },
+        pt: {
+            ui: {
+                appTitleMobile: "DK Auto-Estudo", appTitleDesktop: "Masterclass de\nFotografia",
+                courseProgress: "Progresso", week: "Semana",
+                concept: "O Conceito", howItWorks: "Como Funciona", whyItMatters: "Por que isso importa?",
+                proTip: "Dica de Ouro", mistakes: "Erros Comuns",
+                interactiveSim: "Simulador de Câmera",
+                simTargetW2: "Equilibre as 3 configurações para atingir 0 EV na exposição.",
+                simTargetW3: "Abra a abertura (ex: f/1.4) para focar apenas no rosto e borrar o fundo.",
+                simTargetW4: "Use um obturador lento para borrar o corredor, ou um rápido para congelá-lo.",
+                practicalAssignment: "Tarefa Prática", markComplete: "Marcar como Concluído", completed: "Concluído",
+                prevWeek: "Anterior", nextWeek: "Próxima", aperture: "Abertura", shutter: "Obturador",
+                exFocusTitle: "Prática: Foco", exFocusInst: "Clique na imagem onde o foco principal deve estar.",
+                exThirdsTitle: "Prática: Regra dos Terços", exThirdsInst: "Clique em uma das interseções para posicionar o sujeito.",
+                challenges: "VERIFICAÇÃO DE APRENDIZADO", wordBank: "BANCO DE PALAVRAS (ARRASTE)",
+                correctMsg: "Correto", incorrectMsg: "Tente novamente"
+            },
+            modules: [
+                { week: 1, title: "Fazendo Suas Primeiras Fotos", icon: "camera",
+                    theory: "A palavra Fotografia significa literalmente 'desenhar com a luz'. Uma câmera é essencialmente uma caixa escura com um orifício que deixa a luz entrar.",
+                    steps: [
+                        "A luz do ambiente entra através da **Lente** (que age como a pupila de um olho).",
+                        "Essa luz atinge uma porta mecânica chamada **Obturador** (como uma pálpebra).",
+                        "Ao apertar o botão, o obturador abre brevemente, permitindo que a luz atinja o **Sensor**.",
+                        "O sensor converte essa luz em dados digitais, criando a sua foto."
+                    ],
+                    whyItMatters: "Perceber que sua câmera é apenas uma ferramenta de 'coleta de luz' ajuda você a focar no que realmente importa: encontrar luzes interessantes antes de levantar a câmera.",
+                    proTip: "Sempre limpe sua lente com um pano de microfibra adequado antes de fotografar. Manchas espalham a luz incorretamente.",
+                    mistakes: "Fotografar com o sol diretamente atrás do assunto sem saber compensar a exposição, criando uma silhueta escura indesejada.",
+                    assignment: "Tire 20 fotos do seu ambiente imediato focando estritamente em encontrar luz interessante.", showSimulator: false,
+                    exercise: { type: 'focus', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80', targetX: 50, targetY: 45, radius: 20 },
+                    challenges: [
+                        { type: 'checkbox', question: "O que a palavra 'fotografia' significa literalmente?", options: [{text: "Desenhar com a luz", correct: true}, {text: "Pintar com cores", correct: false}, {text: "Capturar o tempo", correct: false}, {text: "Congelar o movimento", correct: false}] },
+                        { type: 'dropdown', parts: ["O elemento mecânico que age como uma porta para controlar o tempo de exposição é o ", {options: ["Visor", "Obturador", "Flash", "Cartão SD"], answer: "Obturador"}, "."] },
+                        { type: 'dragdrop', wordBank: ["Luz", "Sensor", "Lente", "Obturador"], parts: ["A fotografia é basicamente capturar a ", {answer: "Luz"}, " que passa através da ", {answer: "Lente"}, " e atinge o ", {answer: "Sensor"}, " da sua câmera."] }
+                    ]
+                },
+                { week: 2, title: "Entendendo a Exposição", icon: "sun",
+                    theory: "A exposição refere-se ao quão clara ou escura a sua foto ficará. Atingir a 'exposição perfeita' significa equilibrar o Triângulo de Exposição: Abertura, Velocidade e ISO.",
+                    steps: [
+                        "A **Abertura** controla o TAMANHO do buraco da lente (como abrir a torneira).",
+                        "O **Obturador** controla o TEMPO que a porta fica aberta (quanto tempo a torneira liga).",
+                        "O **ISO** controla a SENSIBILIDADE do sensor (o quão rápido o balde enche).",
+                        "Se alterar uma configuração, deve alterar outra para manter o equilíbrio."
+                    ],
+                    whyItMatters: "Esta é a base matemática de toda fotografia manual. Dominar isso te liberta do 'Modo Automático'.",
+                    proTip: "Use o Fotômetro (Light Meter) na tela da sua câmera. Quando o marcador estiver no '0', a exposição está equilibrada.",
+                    mistakes: "Confiar totalmente no modo Automático e não entender por que a neve branquinha saiu cinza na foto.",
+                    assignment: "Use o Simulador de Câmera abaixo para encontrar 3 combinações de exposição diferentes.", showSimulator: true,
+                    challenges: [
+                        { type: 'checkbox', question: "O que acontece se você aumentar a abertura (ex: de f/8 para f/4) sem alterar as outras configurações?", options: [{text: "A imagem fica mais clara", correct: true}, {text: "A imagem fica mais escura", correct: false}, {text: "A imagem fica em preto e branco", correct: false}, {text: "A bateria da câmera descarrega", correct: false}] },
+                        { type: 'dragdrop', wordBank: ["ISO", "Abertura", "Obturador"], parts: ["Para congelar um cão correndo, use uma alta velocidade de ", {answer: "Obturador"}, ", e aumente o ", {answer: "ISO"}, " para compensar."] }
+                    ]
+                },
+                { week: 3, title: "Foco e Profundidade", icon: "crosshair",
+                    theory: "A abertura controla muito mais do que a luz; ela controla a 'Profundidade de Campo' (o quanto o fundo fica desfocado).",
+                    steps: [
+                        "Selecione o modo Prioridade de Abertura (A ou Av).",
+                        "Uma abertura muito grande (número pequeno como f/1.4) cria um fundo embaçado.",
+                        "Uma abertura pequena (número grande como f/16) mantém toda a paisagem nítida.",
+                        "Certifique-se de que o ponto de foco está no seu assunto principal."
+                    ],
+                    whyItMatters: "Saber usar a profundidade de campo diferencia fotos de celular normais de retratos profissionais, guiando os olhos do espectador.",
+                    proTip: "Em retratos com f/1.4, coloque o pequeno quadrado de foco da câmera EXATAMENTE no olho mais próximo da pessoa.",
+                    mistakes: "Usar f/1.4 para fotografar um grupo e descobrir que só a pessoa do meio ficou focada e o resto ficou embaçado.",
+                    assignment: "Usando o simulador, crie um retrato com fundo super desfocado e depois uma paisagem totalmente nítida.", showSimulator: true,
+                    challenges: [
+                        { type: 'dropdown', parts: ["Para obter um fundo bem desfocado, você deve usar uma abertura como ", {options: ["f/1.4", "f/8", "f/16", "f/22"], answer: "f/1.4"}, "."] },
+                        { type: 'checkbox', question: "Qual tipo de lente geralmente cria mais compressão de fundo (fazendo o fundo parecer mais próximo e mais embaçado)?", options: [{text: "Teleobjetiva (ex: 200mm)", correct: true}, {text: "Grande Angular (ex: 16mm)", correct: false}, {text: "Olho de Peixe (Fisheye)", correct: false}, {text: "Macro", correct: false}] }
+                    ]
+                },
+                { week: 4, title: "Congelando Movimento", icon: "settings",
+                    theory: "A velocidade do obturador determina se o movimento é congelado ou capturado como um borrão na imagem.",
+                    steps: [
+                        "Mude para Prioridade de Obturador (S ou Tv).",
+                        "Para congelar ação, use velocidades rápidas como 1/500s ou 1/1000s.",
+                        "Para mostrar movimento (cachoeira), use 1/15s ou mais lento.",
+                        "Mantenha a câmera extremamente firme com velocidades lentas."
+                    ],
+                    whyItMatters: "O movimento transmite energia. Poder escolher entre congelar perfeitamente as asas de um pássaro ou borrar as luzes dos carros dá poder sobre o tempo.",
+                    proTip: "Use a técnica do 'Panning': defina 1/30s e acompanhe suavemente um carro em movimento com a câmera. O carro fica nítido, mas o fundo borra!",
+                    mistakes: "Usar uma velocidade lenta por acidente dentro de casa e achar que a lente é ruim porque a foto tremida ficou sem nitidez.",
+                    assignment: "Congele o movimento com obturador rápido. Depois tente fazer um 'panning'.", showSimulator: true,
+                    challenges: [
+                        { type: 'checkbox', question: "Para congelar completamente um carro em alta velocidade, qual velocidade do obturador é mais apropriada?", options: [{text: "1/1000s", correct: true}, {text: "1/30s", correct: false}, {text: "1/2s", correct: false}, {text: "5 segundos", correct: false}] },
+                        { type: 'dragdrop', wordBank: ["Panning", "Congelamento", "Foco", "Zoom"], parts: ["Mover a câmera acompanhando o sujeito em baixa velocidade para borrar o fundo é chamado de ", {answer: "Panning"}, "."] }
+                    ]
+                },
+                { week: 5, title: "Composição: Regra dos Terços", icon: "image",
+                    theory: "A Regra dos Terços envolve dividir seu quadro em uma grade 3x3. Colocar sujeitos nessas linhas cria uma foto mais envolvente.",
+                    steps: [
+                        "Ative a Grade (Grid) na tela da câmera ou celular.",
+                        "Identifique o elemento mais importante da cena (ex: o olho de alguém).",
+                        "Posicione a câmera para que esse elemento fique em uma das 4 interseções.",
+                        "Alinhe horizontes com a linha superior ou inferior, não no meio."
+                    ],
+                    whyItMatters: "Sujeitos no centro exato parecem fotos de documento (estáticos). As interseções criam tensão visual, permitindo que o olho viaje pela cena.",
+                    proTip: "Regras são feitas para serem quebradas. Simetria central perfeita pode ser muito poderosa se feita intencionalmente (estilo Wes Anderson).",
+                    mistakes: "Colocar a linha do horizonte exatamente no meio da foto sem um motivo específico, cortando a imagem ao meio.",
+                    assignment: "Ative a grade da sua câmera e tire 5 fotos usando os pontos de interseção.", showSimulator: false,
+                    exercise: { type: 'thirds', img: 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?auto=format&fit=crop&w=600&q=80', target: 'tr' },
+                    challenges: [
+                        { type: 'dropdown', parts: ["A Regra dos Terços divide o quadro em uma grade de ", {options: ["2x2", "3x3", "4x4", "Proporção Áurea"], answer: "3x3"}, " blocos."] },
+                        { type: 'checkbox', question: "Qual técnica usa elementos como estradas ou rios para guiar o olhar do espectador?", options: [{text: "Linhas Guias (Leading Lines)", correct: true}, {text: "Bloqueio de Cores", correct: false}, {text: "Focus Peaking", correct: false}, {text: "Superexposição", correct: false}] }
+                    ]
+                },
+                { week: 6, title: "Luz Natural", icon: "sun", theory: "A 'Golden Hour' fornece luz suave e quente.", showSimulator: false },
+                { week: 7, title: "Contraste", icon: "aperture", theory: "Contraste é a proporção visual entre realces e sombras.", showSimulator: false },
+                { week: 8, title: "Cores na Fotografia", icon: "palette", theory: "As cores evocam emoções.", showSimulator: false },
+                { week: 9, title: "Trabalho em Pouca Luz", icon: "moon", theory: "Quando a luz cai, você deve compensar.", showSimulator: false },
+                { week: 10, title: "O Projeto Final", icon: "check-circle", theory: "A fotografia é sobre contar histórias.", showSimulator: false }
+            ]
+        },
+        es: {
+            ui: {
+                appTitleMobile: "DK Auto-Aprendizaje", appTitleDesktop: "Masterclass de\nFotografía",
+                courseProgress: "Progreso del Curso", week: "Semana",
+                concept: "El Concepto", howItWorks: "Cómo Funciona", whyItMatters: "¿Por qué es importante?",
+                proTip: "Consejo Pro", mistakes: "Errores Comunes",
+                interactiveSim: "Simulador de Cámara",
+                simTargetW2: "Equilibra las 3 configuraciones para alcanzar 0 EV.",
+                simTargetW3: "Abre la apertura (ej: f/1.4) para desenfocar el fondo.",
+                simTargetW4: "Usa un obturador lento para difuminar al corredor, o uno rápido para congelarlo.",
+                practicalAssignment: "Tarea Práctica", markComplete: "Marcar como Completado", completed: "Completado",
+                prevWeek: "Anterior", nextWeek: "Siguiente", aperture: "Apertura", shutter: "Obturador",
+                exFocusTitle: "Práctica: Enfoque", exFocusInst: "Haz clic en la imagen donde creas que debería estar el punto de enfoque.",
+                exThirdsTitle: "Práctica: Regla de los Tercios", exThirdsInst: "Haz clic en una de las intersecciones para posicionar al sujeto.",
+                challenges: "VERIFICACIÓN DE APRENDIZAJE", wordBank: "BANCO DE PALABRAS",
+                correctMsg: "¡Correcto!", incorrectMsg: "Inténtalo de nuevo"
+            },
+            modules: [
+                { week: 1, title: "Haciendo Tus Primeras Fotos", icon: "camera",
+                    theory: "Fotografía significa literalmente 'dibujar con luz'. Una cámara es una caja oscura con un agujero que deja entrar luz.",
+                    steps: [
+                        "La luz entra a través de la **Lente** (que actúa como la pupila).",
+                        "La luz golpea una puerta mecánica llamada **Obturador**.",
+                        "Al presionar el botón, el obturador se abre y la luz golpea el **Sensor**.",
+                        "El sensor convierte esa luz en datos digitales."
+                    ],
+                    whyItMatters: "Darte cuenta de que tu cámara es solo una herramienta para recoger luz te ayuda a enfocarte en encontrar buena luz antes de disparar.",
+                    proTip: "Siempre limpia tu lente con un paño adecuado antes de disparar. Las manchas arruinan el contraste.",
+                    mistakes: "Disparar con el sol directamente detrás del sujeto sin saber compensar, creando una silueta oscura.",
+                    assignment: "Toma 20 fotos de tu entorno enfocándote en encontrar luz.", showSimulator: false,
+                    exercise: { type: 'focus', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80', targetX: 50, targetY: 45, radius: 20 },
+                    challenges: [
+                        { type: 'checkbox', question: "¿Qué significa literalmente la palabra 'fotografía'?", options: [{text: "Dibujar con luz", correct: true}, {text: "Pintar con colores", correct: false}, {text: "Capturar el tiempo", correct: false}, {text: "Congelar el movimiento", correct: false}] },
+                        { type: 'dropdown', parts: ["El elemento mecánico que controla el tiempo de exposición a la luz es el ", {options: ["Visor", "Obturador", "Flash", "Cargador"], answer: "Obturador"}, "."] },
+                        { type: 'dragdrop', wordBank: ["Luz", "Sensor", "Lente", "Obturador"], parts: ["La fotografía es capturar la ", {answer: "Luz"}, " que pasa a través de la ", {answer: "Lente"}, " y golpea el ", {answer: "Sensor"}, "."] }
+                    ]
+                },
+                { week: 2, title: "Entendiendo la Exposición", icon: "sun",
+                    theory: "La exposición se refiere a qué tan brillante u oscura es tu foto. Se logra equilibrando Apertura, Obturador e ISO.",
+                    steps: [
+                        "La **Apertura** controla el TAMAÑO del agujero de la lente.",
+                        "El **Obturador** controla el TIEMPO que la puerta está abierta.",
+                        "El **ISO** controla la SENSIBILIDAD del sensor.",
+                        "Si cambias un ajuste, debes ajustar otro en dirección opuesta."
+                    ],
+                    whyItMatters: "Esta es la base matemática de la fotografía. Dominarla te libera del modo Automático.",
+                    proTip: "Usa el fotómetro en la pantalla. Cuando está en '0', la exposición está equilibrada.",
+                    mistakes: "Confiar en el modo Automático y no entender por qué la nieve se ve gris.",
+                    assignment: "Usa el simulador para encontrar combinaciones de exposición.", showSimulator: true,
+                    challenges: [
+                        { type: 'checkbox', question: "¿Qué sucede si abres la apertura sin cambiar otras configuraciones?", options: [{text: "La imagen se vuelve más brillante", correct: true}, {text: "La imagen se vuelve más oscura", correct: false}, {text: "La imagen se vuelve en blanco y negro", correct: false}, {text: "La batería se agota", correct: false}] },
+                        { type: 'dragdrop', wordBank: ["ISO", "Apertura", "Obturador"], parts: ["Para congelar un perro, debes usar una alta velocidad de ", {answer: "Obturador"}, ", y aumentar el ", {answer: "ISO"}, " para compensar."] }
+                    ]
+                },
+                { week: 3, title: "Profundidad de Campo", icon: "crosshair",
+                    theory: "La apertura controla la 'Profundidad de Campo' (cuánto se desenfoca el fondo).",
+                    steps: [
+                        "Usa Prioridad de Apertura (A o Av).",
+                        "Un número pequeño (f/1.4) crea un fondo desenfocado.",
+                        "Un número grande (f/16) mantiene todo nítido.",
+                        "Enfoca exactamente en el sujeto."
+                    ],
+                    whyItMatters: "El fondo desenfocado guía los ojos del espectador y da un look profesional.",
+                    proTip: "En los retratos, asegúrate de que el punto de enfoque esté exactamente en el ojo más cercano.",
+                    mistakes: "Usar f/1.4 para una foto de grupo y tener solo a la persona del medio enfocada.",
+                    assignment: "Crea un retrato con fondo desenfocado.", showSimulator: true,
+                    challenges: [
+                        { type: 'dropdown', parts: ["Para un fondo muy desenfocado, usa una apertura como ", {options: ["f/1.4", "f/8", "f/16", "f/22"], answer: "f/1.4"}, "."] },
+                        { type: 'checkbox', question: "¿Qué lente crea más compresión de fondo (haciéndolo parecer más cercano)?", options: [{text: "Teleobjetivo (ej: 200mm)", correct: true}, {text: "Gran Angular", correct: false}, {text: "Ojo de Pez", correct: false}, {text: "Macro", correct: false}] }
+                    ]
+                },
+                { week: 4, title: "Movimiento", icon: "settings",
+                    theory: "El obturador dicta si el movimiento se congela o se difumina.",
+                    steps: [
+                        "Usa Prioridad de Obturador (S o Tv).",
+                        "Para congelar, usa 1/500s o más rápido.",
+                        "Para difuminar (como agua), usa 1/15s o más lento.",
+                        "Mantén la cámara estable en velocidades lentas."
+                    ],
+                    whyItMatters: "Poder congelar un pájaro en vuelo o difuminar luces te da control sobre el tiempo.",
+                    proTip: "Usa la técnica de 'Panning' para difuminar el fondo mientras el coche en movimiento queda nítido.",
+                    mistakes: "Usar una velocidad lenta accidentalmente en interiores y pensar que la lente es mala por el desenfoque.",
+                    assignment: "Congela el movimiento y luego intenta hacer un panning.", showSimulator: true,
+                    challenges: [
+                        { type: 'checkbox', question: "Para congelar un coche, ¿qué velocidad de obturación es adecuada?", options: [{text: "1/1000s", correct: true}, {text: "1/30s", correct: false}, {text: "1/2s", correct: false}, {text: "2 segundos", correct: false}] },
+                        { type: 'dragdrop', wordBank: ["Panning", "Congelado", "Foco", "Zoom"], parts: ["Mover la cámara siguiendo a un sujeto a baja velocidad se llama ", {answer: "Panning"}, "."] }
+                    ]
+                },
+                { week: 5, title: "Regla de los Tercios", icon: "image", theory: "Divide tu marco en una cuadrícula de 3x3.", showSimulator: false },
+                { week: 6, title: "Luz Natural", icon: "sun", theory: "La Golden Hour proporciona luz suave.", showSimulator: false },
+                { week: 7, title: "Contraste", icon: "aperture", theory: "Es la relación entre las luces brillantes y las sombras oscuras.", showSimulator: false },
+                { week: 8, title: "Color", icon: "palette", theory: "Los colores evocan emociones.", showSimulator: false },
+                { week: 9, title: "Poca Luz", icon: "moon", theory: "Debes compensar la falta de luz.", showSimulator: false },
+                { week: 10, title: "Proyecto Final", icon: "check-circle", theory: "La fotografía trata de contar historias.", showSimulator: false }
+            ]
+        }
+    };
+
+    const apertures = [{ label: 'f/1.4', val: 8 }, { label: 'f/2', val: 7 }, { label: 'f/2.8', val: 6 }, { label: 'f/4', val: 5 }, { label: 'f/5.6', val: 4 }, { label: 'f/8', val: 3 }, { label: 'f/11', val: 2 }, { label: 'f/16', val: 1 }, { label: 'f/22', val: 0 }];
+    const shutters = [{ label: '1"', val: 10 }, { label: '1/2', val: 9 }, { label: '1/4', val: 8 }, { label: '1/8', val: 7 }, { label: '1/15', val: 6 }, { label: '1/30', val: 5 }, { label: '1/60', val: 4 }, { label: '1/125', val: 3 }, { label: '1/250', val: 2 }, { label: '1/500', val: 1 }, { label: '1/1000', val: 0 }];
+    const isos = [{ label: '100', val: 0 }, { label: '200', val: 1 }, { label: '400', val: 2 }, { label: '800', val: 3 }, { label: '1600', val: 4 }, { label: '3200', val: 5 }, { label: '6400', val: 6 }];
+
+    let state = {
+        lang: 'pt', week: 1, completed: [], sidebarOpen: false, draggedWord: null,
+        sim: { apertureIdx: 5, shutterIdx: 3, isoIdx: 0 }
+    };
+
+    const els = {
+        sidebar: document.getElementById('sidebar'), mobileMenuBtn: document.getElementById('mobile-menu-btn'),
+        menuIcon: document.getElementById('menu-icon'), langSelects: document.querySelectorAll('.lang-select'),
+        navList: document.getElementById('sidebar-nav-list'),
+        mobileAppTitle: document.getElementById('mobile-app-title'), desktopAppTitle: document.getElementById('desktop-app-title'),
+        progressTextLabel: document.getElementById('progress-text-label'), progressPercentage: document.getElementById('progress-percentage'),
+        progressBarFill: document.getElementById('progress-bar-fill'), weekLabel: document.getElementById('week-label'),
+        moduleTitle: document.getElementById('module-title'), moduleTheory: document.getElementById('module-theory'),
+        lblConcept: document.getElementById('lbl-concept'),
+        stepsContainer: document.getElementById('steps-container'), lblHowItWorks: document.getElementById('lbl-howitworks'), moduleSteps: document.getElementById('module-steps'),
+        whyContainer: document.getElementById('why-container'), lblWhyItMatters: document.getElementById('lbl-whyitmatters'), moduleWhy: document.getElementById('module-why'),
+        proTipContainer: document.getElementById('pro-tip-container'), proTipTitle: document.getElementById('pro-tip-title'), moduleProTip: document.getElementById('module-pro-tip'),
+        mistakesContainer: document.getElementById('mistakes-container'), mistakesTitle: document.getElementById('mistakes-title'), moduleMistakes: document.getElementById('module-mistakes'),
+        assignmentTitle: document.getElementById('assignment-title'), moduleAssignment: document.getElementById('module-assignment'),
+        completeBtn: document.getElementById('complete-btn'), completeText: document.getElementById('complete-text'), completeIcon: document.getElementById('complete-icon'),
+        btnPrev: document.getElementById('btn-prev'), btnNext: document.getElementById('btn-next'),
+        txtPrev: document.getElementById('txt-prev'), txtNext: document.getElementById('txt-next'),
+        simContainer: document.getElementById('simulator-container'), simTitle: document.getElementById('sim-title'),
+        simSubtitle: document.getElementById('sim-subtitle'), simBg: document.getElementById('sim-bg'), simFg: document.getElementById('sim-fg'),
+        hudAperture: document.getElementById('hud-aperture'), hudShutter: document.getElementById('hud-shutter'), hudIso: document.getElementById('hud-iso'),
+        hudEvContainer: document.getElementById('hud-ev-container'), hudEvVal: document.getElementById('hud-ev-val'),
+        lblAperture: document.getElementById('lbl-aperture'), lblShutter: document.getElementById('lbl-shutter'),
+        valAperture: document.getElementById('val-aperture'), valShutter: document.getElementById('val-shutter'), valIso: document.getElementById('val-iso'),
+        inputAperture: document.getElementById('input-aperture'), inputShutter: document.getElementById('input-shutter'), inputIso: document.getElementById('input-iso'),
+        exContainer: document.getElementById('exercise-container')
+    };
+
+    function render() {
+        const t = translations[state.lang];
+        let activeModule = t.modules.find(m => m.week === state.week) || { week: state.week, title: "...", theory: "..." };
+
+        els.mobileAppTitle.textContent = t.ui.appTitleMobile; els.desktopAppTitle.textContent = t.ui.appTitleDesktop;
+        els.progressTextLabel.textContent = t.ui.courseProgress; els.txtPrev.textContent = t.ui.prevWeek; els.txtNext.textContent = t.ui.nextWeek;
+        els.simTitle.textContent = t.ui.interactiveSim;
+        els.assignmentTitle.textContent = t.ui.practicalAssignment;
+        els.lblConcept.textContent = t.ui.concept; els.lblHowItWorks.textContent = t.ui.howItWorks; els.lblWhyItMatters.textContent = t.ui.whyItMatters;
+        els.proTipTitle.textContent = t.ui.proTip; els.mistakesTitle.textContent = t.ui.mistakes;
+        els.lblAperture.textContent = t.ui.aperture; els.lblShutter.textContent = t.ui.shutter;
+
+        els.weekLabel.textContent = `${t.ui.week} ${activeModule.week}`;
+        els.moduleTitle.textContent = activeModule.title;
+        els.moduleTheory.textContent = activeModule.theory;
+        if (activeModule.assignment) els.moduleAssignment.textContent = activeModule.assignment;
+
+        if (activeModule.steps && activeModule.steps.length > 0) {
+            els.stepsContainer.classList.remove('hidden');
+            els.moduleSteps.innerHTML = activeModule.steps.map((step, idx) => `
+                    <li class="flex gap-4">
+                        <div class="flex-shrink-0 w-7 h-7 rounded-full bg-zinc-800 text-zinc-300 text-xs font-medium flex items-center justify-center border border-zinc-700">${idx + 1}</div>
+                        <div class="pt-1">${step.replace(/\*\*(.*?)\*\*/g, '<strong class="text-zinc-100">$1</strong>')}</div>
+                    </li>`).join('');
+        } else { els.stepsContainer.classList.add('hidden'); }
+
+        if (activeModule.whyItMatters) { els.whyContainer.classList.remove('hidden'); els.moduleWhy.textContent = activeModule.whyItMatters; } else { els.whyContainer.classList.add('hidden'); }
+        if(activeModule.proTip) { els.proTipContainer.classList.remove('hidden'); els.moduleProTip.textContent = activeModule.proTip; } else { els.proTipContainer.classList.add('hidden'); }
+        if(activeModule.mistakes) { els.mistakesContainer.classList.remove('hidden'); els.moduleMistakes.textContent = activeModule.mistakes; } else { els.mistakesContainer.classList.add('hidden'); }
+
+        const progress = Math.round((state.completed.length / 10) * 100);
+        els.progressPercentage.textContent = `${Math.min(progress, 100)}%`; els.progressBarFill.style.width = `${Math.min(progress, 100)}%`;
+
+        const isCompleted = state.completed.includes(state.week);
+        els.completeBtn.className = isCompleted ? "px-6 py-2.5 rounded-lg flex items-center gap-2.5 text-sm font-medium transition-colors bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "px-6 py-2.5 rounded-lg flex items-center gap-2.5 text-sm font-medium transition-colors bg-amber-500 text-zinc-950 hover:bg-amber-400 shadow-sm";
+        els.completeIcon.className = isCompleted ? "w-4 h-4 text-emerald-400" : "w-4 h-4 text-zinc-950";
+        els.completeText.textContent = isCompleted ? t.ui.completed : t.ui.markComplete;
+
+        els.btnPrev.disabled = state.week === 1; els.btnNext.disabled = state.week === 10;
+        if (state.sidebarOpen) { els.sidebar.classList.remove('-translate-x-full'); els.menuIcon.setAttribute('data-lucide', 'x'); } else { els.sidebar.classList.add('-translate-x-full'); els.menuIcon.setAttribute('data-lucide', 'menu'); }
+
+        renderSidebarList(t);
+
+        if (activeModule.showSimulator) {
+            els.simContainer.classList.remove('hidden');
+            if (state.week === 3) {
+                els.simBg.src = "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80"; // Street
+                els.simFg.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"; // Portrait
+                els.simSubtitle.textContent = t.ui.simTargetW3;
+            } else if (state.week === 4) {
+                els.simBg.src = "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80"; // Track
+                els.simFg.src = "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=400&q=80"; // Runner
+                els.simSubtitle.textContent = t.ui.simTargetW4;
+            } else {
+                els.simBg.src = "https://images.unsplash.com/photo-1542224566-6e85f2e6772f?auto=format&fit=crop&w=1200&q=80";
+                els.simFg.src = "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80";
+                els.simSubtitle.textContent = t.ui.simTargetW2;
+            }
+            renderSimulator();
+        } else { els.simContainer.classList.add('hidden'); }
+
+        renderExercise(t, activeModule);
+        lucide.createIcons();
+    }
+
+    function renderSidebarList(t) {
+        let html = '';
+        for(let w = 1; w <= 10; w++) {
+            const m = t.modules.find(mod => mod.week === w) || { week: w, title: "Semana " + w, icon: "book" };
+            const isActive = state.week === m.week;
+            const isCompleted = state.completed.includes(m.week);
+            const btnClass = isActive ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20 shadow-sm' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200 border border-transparent';
+            const iconClass = isActive ? 'text-amber-500' : 'text-zinc-500 group-hover:text-zinc-300';
+            html += `
+                    <button data-week="${m.week}" class="w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between transition-all duration-200 group ${btnClass}">
+                        <span class="flex items-center gap-3"><i data-lucide="${m.icon}" class="w-[18px] h-[18px] ${iconClass}"></i><span class="text-sm font-medium pr-2">${t.ui.week} ${m.week}: ${m.title}</span></span>
+                        ${isCompleted ? '<i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>' : ''}
+                    </button>`;
+        }
+        els.navList.innerHTML = html;
+    }
+
+    function renderSimulator() {
+        const ap = apertures[state.sim.apertureIdx]; const sh = shutters[state.sim.shutterIdx]; const is = isos[state.sim.isoIdx];
+        const lightGathered = ap.val + sh.val + is.val; const targetExposure = 6; const evDiff = lightGathered - targetExposure;
+        const visualBrightness = Math.max(0, 100 + (evDiff * 25));
+
+        let backgroundBlur = 0; let foregroundBlur = 0;
+
+        if (state.week === 3) {
+            backgroundBlur = ap.val * 2; // Focus on Aperture blurring BG
+        } else if (state.week === 4) {
+            foregroundBlur = sh.val * 1.5; // Focus on Shutter blurring FG
+            backgroundBlur = ap.val * 0.5; // Minor BG blur
+        } else {
+            backgroundBlur = ap.val * 1.5; // Normal behavior
+        }
+
+        els.valAperture.textContent = ap.label; els.valShutter.textContent = sh.label; els.valIso.textContent = is.label;
+        els.hudAperture.textContent = ap.label; els.hudShutter.textContent = sh.label; els.hudIso.textContent = "ISO " + is.label;
+        els.hudEvVal.textContent = (evDiff > 0 ? '+' : '') + evDiff + " EV";
+
+        els.hudEvContainer.className = "font-medium flex items-center gap-2 " + (evDiff === 0 ? 'text-emerald-400' : Math.abs(evDiff) <= 1 ? 'text-zinc-300' : 'text-red-400');
+        els.simBg.style.filter = `brightness(${visualBrightness}%) blur(${backgroundBlur}px)`;
+        els.simFg.style.filter = `brightness(${visualBrightness}%) blur(${foregroundBlur}px)`;
+    }
+
+    // --- GLOBAL EXERCISE HANDLERS ---
+    window.handleQuizAnswer = function(input, msgCorrect, msgIncorrect) {
+        const label = input.closest('label');
+        const questionBlock = input.closest('.quiz-question-block');
+
+        const allLabels = questionBlock.querySelectorAll('label');
+        allLabels.forEach(l => {
+            l.classList.remove('bg-zinc-800/80', 'border-zinc-600', 'border-emerald-500/50', 'border-red-500/50');
+            l.querySelector('.w-5').classList.remove('bg-zinc-100', 'border-zinc-100', 'text-zinc-900', 'text-emerald-500', 'text-red-500');
+            l.querySelector('i').classList.remove('opacity-100');
+            l.querySelector('i').setAttribute('data-lucide', 'check');
+        });
+
+        label.classList.add('bg-zinc-800/80', 'border-zinc-600');
+        const iconContainer = label.querySelector('.w-5');
+        const icon = label.querySelector('i');
+        icon.classList.add('opacity-100');
+
+        if (input.value === 'true') {
+            label.classList.add('border-emerald-500/50');
+            icon.setAttribute('data-lucide', 'check');
+            icon.classList.add('text-emerald-400');
+        } else {
+            label.classList.add('border-red-500/50');
+            icon.setAttribute('data-lucide', 'x');
+            icon.classList.add('text-red-400');
+        }
+        lucide.createIcons();
+    };
+
+    window.handleDropdownAnswer = function(select, answerStr) {
+        if (select.value === answerStr) { select.className = "inline-select success"; } else { select.className = "inline-select error"; setTimeout(() => { select.className = "inline-select"; select.value = ""; }, 800); }
+    };
+
+    window.handleDragStart = function(e) { state.draggedWord = e.target.dataset.word; e.target.classList.add('dragging'); };
+    window.handleDragEnd = function(e) { e.target.classList.remove('dragging'); state.draggedWord = null; };
+    window.handleDragOver = function(e) { e.preventDefault(); if(!e.target.classList.contains('success')) e.target.classList.add('drag-over'); };
+    window.handleDragLeave = function(e) { e.target.classList.remove('drag-over'); };
+    window.handleDrop = function(e, expectedAnswer) {
+        e.preventDefault(); e.target.classList.remove('drag-over');
+        if (!state.draggedWord) return;
+        if (state.draggedWord === expectedAnswer) { e.target.textContent = state.draggedWord; e.target.className = "inline-blank success"; }
+        else { e.target.classList.add('error'); setTimeout(() => e.target.classList.remove('error'), 400); }
+    };
+
+    // --- EXERCISE ENGINE ---
+    function renderExercise(t, module) {
+        const container = els.exContainer;
+        if (!module.exercise && (!module.challenges || module.challenges.length === 0)) {
+            container.classList.add('hidden'); container.innerHTML = ''; return;
+        }
+        container.classList.remove('hidden');
+
+        let html = '';
+
+        if (module.exercise) {
+            const ex = module.exercise;
+            if (ex.type === 'focus') {
+                html += `<h3 class="text-lg font-medium text-zinc-100 mb-2 flex items-center gap-2"><i data-lucide="mouse-pointer-click" class="w-5 h-5 text-zinc-500"></i> ${t.ui.exFocusTitle}</h3>
+                             <p class="text-sm text-zinc-400 mb-5">${t.ui.exFocusInst}</p>
+                             <div class="relative w-full h-64 md:h-[400px] bg-black rounded-lg overflow-hidden border border-zinc-800/60">
+                                 <img src="${ex.img}" id="ex-focus-img" class="focus-canvas absolute inset-0 w-full h-full object-cover" />
+                                 <div id="ex-focus-feedback" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-zinc-900/90 px-4 py-2 rounded text-sm font-medium opacity-0 transition-opacity"></div>
+                             </div>`;
+            }
+        }
+
+        if (module.challenges && module.challenges.length > 0) {
+            if (module.exercise) html += `<div class="w-full h-px bg-zinc-800/50 my-8"></div>`;
+
+            html += `<h3 class="text-xs font-medium text-zinc-500 tracking-widest uppercase mb-6 flex items-center gap-2">
+                            <i data-lucide="check-square" class="w-4 h-4 text-zinc-500"></i> ${t.ui.challenges}
+                         </h3>`;
+
+            html += `<div class="space-y-8">`;
+
+            module.challenges.forEach((q, qIndex) => {
+                if (q.type === 'dragdrop' && q.wordBank) {
+                    html += `
+                            <div class="border border-dashed border-zinc-700/60 rounded-xl p-4 mb-4 text-center bg-zinc-900/30">
+                                <p class="text-xs font-medium tracking-widest text-zinc-500 uppercase mb-3 flex items-center justify-center gap-2">
+                                    <i data-lucide="grip-horizontal" class="w-4 h-4"></i> ${t.ui.wordBank}
+                                </p>
+                                <div class="flex flex-wrap justify-center gap-2">
+                                    ${q.wordBank.map(word => `<div draggable="true" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)" data-word="${word}" class="word-pill border border-zinc-700 bg-zinc-800 text-zinc-300 font-mono text-sm px-3 py-1.5 rounded-md shadow-sm select-none">${word}</div>`).join('')}
+                                </div>
+                            </div>`;
+                }
+
+                html += `<div class="flex gap-4 quiz-question-block">
+                                <div class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-400 font-medium text-xs flex items-center justify-center flex-shrink-0 mt-0.5 border border-zinc-700/50">
+                                    ${qIndex + 1}
+                                </div>
+                                <div class="flex-1">`;
+
+                if (q.type === 'checkbox') {
+                    html += `<p class="text-[1.05rem] text-zinc-200 font-medium mb-4 leading-snug">${q.question}</p>
+                                 <div class="space-y-2">
+                                     ${q.options.map((opt, oIndex) => `
+                                         <label class="flex items-start gap-3 cursor-pointer group p-3 rounded-lg border border-transparent hover:bg-zinc-900/40 transition-all">
+                                             <input type="radio" name="quiz-${module.week}-${qIndex}" value="${opt.correct}" class="hidden peer" onchange="handleQuizAnswer(this, '${t.ui.correctMsg}', '${t.ui.incorrectMsg}')" />
+                                             <div class="w-5 h-5 rounded border border-zinc-600 flex items-center justify-center mt-0.5 transition-colors flex-shrink-0">
+                                                 <i data-lucide="check" class="w-3.5 h-3.5 text-zinc-900 opacity-0 transition-opacity"></i>
+                                             </div>
+                                             <span class="text-zinc-400 group-hover:text-zinc-300 peer-checked:text-zinc-100 transition-colors leading-snug select-none">${opt.text}</span>
+                                         </label>
+                                     `).join('')}
+                                 </div>`;
+                }
+                else if (q.type === 'dropdown' || q.type === 'dragdrop') {
+                    html += `<p class="text-[1.05rem] text-zinc-200 font-medium leading-relaxed pt-0.5">`;
+                    q.parts.forEach(part => {
+                        if (typeof part === 'string') { html += part; }
+                        else if (q.type === 'dropdown') {
+                            html += `<select class="inline-select" onchange="handleDropdownAnswer(this, '${part.answer}')">
+                                            <option value="" disabled selected>...</option>
+                                            ${part.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+                                         </select>`;
+                        }
+                        else if (q.type === 'dragdrop') {
+                            html += `<span class="inline-blank" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${part.answer}')">...</span>`;
+                        }
+                    });
+                    html += `</p>`;
+                }
+
+                html += `</div></div>`;
+            });
+
+            html += `</div>`;
+        }
+
+        container.innerHTML = html;
+
+        if (module.exercise) {
+            if (module.exercise.type === 'focus') {
+                document.getElementById('ex-focus-img').addEventListener('click', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const xPercent = (e.clientX - rect.left) / rect.width * 100;
+                    const yPercent = (e.clientY - rect.top) / rect.height * 100;
+
+                    document.querySelectorAll('.focus-marker').forEach(el => el.remove());
+                    const marker = document.createElement('div');
+                    marker.className = 'focus-marker';
+                    marker.style.left = xPercent + '%'; marker.style.top = yPercent + '%';
+                    this.parentElement.appendChild(marker);
+
+                    const dist = Math.sqrt(Math.pow(xPercent - module.exercise.targetX, 2) + Math.pow(yPercent - module.exercise.targetY, 2));
+                    const fb = document.getElementById('ex-focus-feedback');
+
+                    if (dist < module.exercise.radius) { marker.classList.add('success'); fb.textContent = t.ui.correctMsg; fb.className = "absolute bottom-4 left-1/2 -translate-x-1/2 bg-zinc-800 text-emerald-400 border border-zinc-700 px-4 py-2 rounded text-sm font-medium opacity-100 transition-opacity shadow-lg"; }
+                    else { fb.textContent = t.ui.incorrectMsg; fb.className = "absolute bottom-4 left-1/2 -translate-x-1/2 bg-zinc-800 text-red-400 border border-zinc-700 px-4 py-2 rounded text-sm font-medium opacity-100 transition-opacity shadow-lg"; }
+                    setTimeout(() => fb.style.opacity = '0', 2000);
+                });
+            }
+        }
+    }
+
+    // --- INIT ---
+    function setupListeners() {
+        els.mobileMenuBtn.addEventListener('click', () => { state.sidebarOpen = !state.sidebarOpen; render(); });
+        els.langSelects.forEach(sel => { sel.addEventListener('change', (e) => { state.lang = e.target.value; els.langSelects.forEach(s => s.value = state.lang); render(); }); });
+        els.navList.addEventListener('click', (e) => { const btn = e.target.closest('button[data-week]'); if (btn) { state.week = parseInt(btn.dataset.week); state.sidebarOpen = false; render(); } });
+        els.btnPrev.addEventListener('click', () => { if (state.week > 1) { state.week--; render(); } });
+        els.btnNext.addEventListener('click', () => { if (state.week < 10) { state.week++; render(); } });
+        els.completeBtn.addEventListener('click', () => { if (state.completed.includes(state.week)) { state.completed = state.completed.filter(w => w !== state.week); } else { state.completed.push(state.week); } render(); });
+        els.inputAperture.addEventListener('input', (e) => { state.sim.apertureIdx = parseInt(e.target.value); renderSimulator(); });
+        els.inputShutter.addEventListener('input', (e) => { state.sim.shutterIdx = parseInt(e.target.value); renderSimulator(); });
+        els.inputIso.addEventListener('input', (e) => { state.sim.isoIdx = parseInt(e.target.value); renderSimulator(); });
+    }
+
+    setupListeners();
+    render();
+
+</script>
+</body>
+</html>
