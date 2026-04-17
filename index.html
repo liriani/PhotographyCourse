@@ -34,9 +34,17 @@
         .thirds-point:hover { background: rgba(244, 244, 245, 0.2); border: 2px solid #e4e4e7; }
 
         /* Drag & Drop and Inline Blank Styles - Clean Theme */
-        .word-pill { cursor: grab; }
+        .word-pill { cursor: grab; touch-action: none; }
         .word-pill:active { cursor: grabbing; opacity: 0.8; transform: scale(0.95); }
         .word-pill.dragging { opacity: 0.4; border-style: dashed; }
+        .word-pill.ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.8;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
 
         .inline-blank {
             display: inline-block; min-width: 90px; height: 32px; vertical-align: middle;
@@ -375,11 +383,92 @@
                         { type: 'checkbox', question: "What compositional technique uses natural elements like roads to guide the viewer's eye?", options: [{text: "Leading Lines", correct: true}, {text: "Color Blocking", correct: false}, {text: "Focus Peaking", correct: false}, {text: "Overexposure", correct: false}] }
                     ]
                 },
-                { week: 6, title: "Natural Light", icon: "sun", theory: "Golden hour provides warm directional light.", showSimulator: false },
-                { week: 7, title: "Achieving Contrast", icon: "aperture", theory: "Contrast is the visual ratio between highlights and shadows.", showSimulator: false },
-                { week: 8, title: "Lessons in Colour", icon: "palette", theory: "Colors evoke powerful emotions.", showSimulator: false },
-                { week: 9, title: "Low Light", icon: "moon", theory: "When ambient light drops, you must compensate.", showSimulator: false },
-                { week: 10, title: "The Final Project", icon: "check-circle", theory: "Photography is ultimately about storytelling.", showSimulator: false }
+                { week: 6, title: "Natural Light", icon: "sun",
+                    theory: "Light changes dramatically throughout the day. The 'Golden Hour' provides soft, warm, and directional light, while midday light is harsh and contrasty.",
+                    steps: [
+                        "Plan your shoots around the sun. Find out when sunrise and sunset occur.",
+                        "Shoot during the Golden Hour (first or last hour of light) for dramatic shadows.",
+                        "If shooting at midday, seek 'open shade' under a tree or building.",
+                        "Observe how the light direction changes the mood of the subject."
+                    ],
+                    whyItMatters: "Photography literally means writing with light. The most expensive camera in the world cannot make a subject look good in terrible light. Light is your primary medium.",
+                    proTip: "Use a cheap 5-in-1 reflector to bounce beautiful, soft light into your subject's shadowed face.",
+                    mistakes: "Shooting portraits at high noon, causing 'raccoon eyes' (dark shadows under the eyes and nose).",
+                    assignment: "Take a photo of the same subject at noon, and again during the golden hour.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "Which weather condition is generally best for capturing even, shadow-free portraits outdoors?", options: [{text: "Overcast / Cloudy", correct: true}, {text: "Clear sunny midday", correct: false}, {text: "Pitch black night", correct: false}, {text: "During a hurricane", correct: false}] },
+                        { type: 'dropdown', parts: ["The hour right after sunrise and right before sunset is called the ", {options: ["Blue Hour", "Golden Hour", "Magic Minute", "Solar Noon"], answer: "Golden Hour"}, "."] }
+                    ]
+                },
+                { week: 7, title: "Achieving Contrast", icon: "aperture",
+                    theory: "Contrast is the visual ratio between the lightest highlights and darkest shadows of your photo.",
+                    steps: [
+                        "Look for scenes with deep shadows and bright patches of light.",
+                        "Use your camera's 'Spot Metering' mode.",
+                        "Meter (expose) for the brightest part of the scene.",
+                        "Let the rest of the scene fall into deep, dark shadows naturally."
+                    ],
+                    whyItMatters: "High contrast (chiaroscuro) creates drama and mystery. Low contrast creates a soft, ethereal mood. Controlling contrast means controlling the emotion.",
+                    proTip: "Expose for the highlights to preserve sky details and let shadows fall into a dramatic silhouette. Blown-out white skies are lost forever.",
+                    mistakes: "Blowing out (overexposing) the sky completely white just to brighten up a subject in the shade.",
+                    assignment: "Find a scene with high contrast and expose for the highlights.", showSimulator: false,
+                    challenges: [
+                        { type: 'dragdrop', wordBank: ["Highlights", "Shadows", "Midtones"], parts: ["Exposing for the bright ", {answer: "Highlights"}, " will often turn the darker areas into deep silhouettes."] },
+                        { type: 'checkbox', question: "If you look at your camera's histogram and all the data is pushed entirely to the left edge, what does it mean?", options: [{text: "The image is severely underexposed (too dark)", correct: true}, {text: "The image is perfectly exposed", correct: false}, {text: "The image is severely overexposed (too bright)", correct: false}, {text: "The image has perfect contrast", correct: false}] }
+                    ]
+                },
+                { week: 8, title: "Lessons in Colour", icon: "palette",
+                    theory: "Colors evoke powerful emotions. Warm colors advance towards the viewer, cool colors recede. Using complementary colors creates visual tension.",
+                    steps: [
+                        "Look at a color wheel. Identify complementary colors like Blue & Orange.",
+                        "Find a scene where these two colors naturally exist together.",
+                        "Frame your shot to exclude distracting, unrelated colors.",
+                        "Ensure your White Balance is set correctly."
+                    ],
+                    whyItMatters: "Color grading is what gives cinematic films their distinct look. Understanding color theory allows you to build a cohesive visual style.",
+                    proTip: "Shoot in RAW format so you can perfectly adjust the White Balance later in editing without losing any image quality.",
+                    mistakes: "Mixing indoor orange tungsten light with blue window daylight, causing weird color casts on faces.",
+                    assignment: "Create a photograph where only two complementary colors dominate the entire frame.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "Which of the following is a classic complementary color pair?", options: [{text: "Blue & Orange", correct: true}, {text: "Red & Pink", correct: false}, {text: "Green & Yellow", correct: false}, {text: "Black & White", correct: false}] },
+                        { type: 'dropdown', parts: ["Adjusting the ", {options: ["ISO", "White Balance", "Aperture", "Shutter"], answer: "White Balance"}, " ensures that white objects appear truly white under different light sources."] }
+                    ]
+                },
+                { week: 9, title: "Low Light", icon: "moon",
+                    theory: "When ambient light drops, you must compensate by opening your aperture, slowing your shutter speed, or raising your ISO.",
+                    steps: [
+                        "Open your aperture to its lowest number (e.g., f/1.8).",
+                        "Decrease your shutter speed, but keep it fast enough to avoid hand-shake (e.g., 1/60s).",
+                        "If the image is still too dark, raise the ISO (e.g., 1600 or 3200).",
+                        "Alternatively, use a tripod so you can keep the ISO low."
+                    ],
+                    whyItMatters: "Night photography reveals a world invisible to the naked eye. Capturing light trails from cars or the Milky Way requires understanding your camera's limits.",
+                    proTip: "If you don't have a tripod, brace yourself against a wall or tree, tuck your elbows in, and control your breathing to keep the camera steady.",
+                    mistakes: "Using the camera's tiny pop-up flash to try and illuminate a concert stage that is 100 meters away.",
+                    assignment: "Take an indoor night photo using only ambient room light. Push your ISO higher.", showSimulator: false,
+                    challenges: [
+                        { type: 'dragdrop', wordBank: ["Noise", "Blur", "Sharpness", "Contrast"], parts: ["Pushing your ISO very high in low light will introduce digital grain, also known as ", {answer: "Noise"}, "."] },
+                        { type: 'checkbox', question: "Which tool is absolutely essential for taking long exposure photos (like 30 seconds) at night?", options: [{text: "A sturdy Tripod", correct: true}, {text: "A powerful Flash", correct: false}, {text: "A ND Filter", correct: false}, {text: "A Macro Lens", correct: false}] }
+                    ]
+                },
+                { week: 10, title: "The Final Project", icon: "check-circle",
+                    theory: "Photography is ultimately about storytelling. A series of cohesive images is much more powerful than a single disconnected shot.",
+                    steps: [
+                        "Choose a single, specific subject (a local baker, a street, a hobby).",
+                        "Take an 'Establishing Shot' (wide angle to show context).",
+                        "Take 'Detail Shots' (close-ups of hands, tools).",
+                        "Take a 'Portrait' (the main character).",
+                        "Edit all 5 images with the exact same color grading."
+                    ],
+                    whyItMatters: "This is where technical skills meet artistic vision. Creating a photo essay teaches you to think like a director.",
+                    proTip: "Edit your work ruthlessly. It is infinitely better to show a stunning 5-image portfolio than a mediocre 50-image album.",
+                    mistakes: "Including images that don't fit the narrative just because 'it was a cool shot'.",
+                    assignment: "Create a 5-image photo essay on a single subject. Ensure consistent editing.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "What is typically the purpose of an 'establishing shot' in a photo essay?", options: [{text: "To set the scene and provide context", correct: true}, {text: "To show extreme close-up details", correct: false}, {text: "To test the camera's focus", correct: false}, {text: "To clean the lens", correct: false}] },
+                        { type: 'dropdown', parts: ["For a photo essay to feel cohesive, the images should share a consistent style of ", {options: ["Color Grading", "Focal Length", "Aperture", "Subject Name"], answer: "Color Grading"}, "."] }
+                    ]
+                }
             ]
         },
         pt: {
@@ -488,11 +577,92 @@
                         { type: 'checkbox', question: "Qual técnica usa elementos como estradas ou rios para guiar o olhar do espectador?", options: [{text: "Linhas Guias (Leading Lines)", correct: true}, {text: "Bloqueio de Cores", correct: false}, {text: "Focus Peaking", correct: false}, {text: "Superexposição", correct: false}] }
                     ]
                 },
-                { week: 6, title: "Luz Natural", icon: "sun", theory: "A 'Golden Hour' fornece luz suave e quente.", showSimulator: false },
-                { week: 7, title: "Contraste", icon: "aperture", theory: "Contraste é a proporção visual entre realces e sombras.", showSimulator: false },
-                { week: 8, title: "Cores na Fotografia", icon: "palette", theory: "As cores evocam emoções.", showSimulator: false },
-                { week: 9, title: "Trabalho em Pouca Luz", icon: "moon", theory: "Quando a luz cai, você deve compensar.", showSimulator: false },
-                { week: 10, title: "O Projeto Final", icon: "check-circle", theory: "A fotografia é sobre contar histórias.", showSimulator: false }
+                { week: 6, title: "Luz Natural", icon: "sun",
+                    theory: "A luz muda drasticamente ao longo do dia. A 'Golden Hour' fornece luz suave, quente e direcional, enquanto a luz do meio-dia é dura e contrastada.",
+                    steps: [
+                        "Planeje suas sessões de fotos em torno do sol. Descubra quando o nascer e o pôr do sol ocorrem.",
+                        "Fotografe durante a Golden Hour (primeira ou última hora de luz) para sombras dramáticas.",
+                        "Se fotografar ao meio-dia, procure 'sombra aberta' sob uma árvore ou edifício.",
+                        "Observe como a direção da luz muda o humor do assunto."
+                    ],
+                    whyItMatters: "Fotografia significa literalmente escrever com a luz. A câmera mais cara do mundo não pode fazer um assunto parecer bom em uma luz terrível. A luz é o seu meio primário.",
+                    proTip: "Use um refletor 5-em-1 barato para rebater uma luz linda e suave no rosto sombreado do seu assunto.",
+                    mistakes: "Fotografar retratos ao meio-dia, causando 'olhos de guaxinim' (sombras escuras sob os olhos e o nariz).",
+                    assignment: "Tire uma foto do mesmo assunto ao meio-dia e novamente durante a golden hour.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "Qual condição climática é geralmente melhor para capturar retratos uniformes e sem sombras ao ar livre?", options: [{text: "Nublado", correct: true}, {text: "Sol forte ao meio-dia", correct: false}, {text: "Noite totalmente escura", correct: false}, {text: "Durante um furacão", correct: false}] },
+                        { type: 'dropdown', parts: ["A hora logo após o nascer do sol e logo antes do pôr do sol é chamada de ", {options: ["Blue Hour", "Golden Hour", "Magic Minute", "Solar Noon"], answer: "Golden Hour"}, "."] }
+                    ]
+                },
+                { week: 7, title: "Alcançando Contraste", icon: "aperture",
+                    theory: "O contraste é a proporção visual entre os realces mais claros e as sombras mais escuras da sua foto.",
+                    steps: [
+                        "Procure cenas com sombras profundas e manchas brilhantes de luz.",
+                        "Use o modo 'Spot Metering' (Medição Pontual) da sua câmera.",
+                        "Meça (exponha) para a parte mais brilhante da cena.",
+                        "Deixe o resto da cena cair em sombras profundas e escuras naturalmente."
+                    ],
+                    whyItMatters: "Alto contraste (chiaroscuro) cria drama e mistério. Baixo contraste cria um humor suave e etéreo. Controlar o contraste significa controlar a emoção.",
+                    proTip: "Exponha para os realces para preservar os detalhes do céu e deixe as sombras caírem em uma silhueta dramática. Céus brancos estourados são perdidos para sempre.",
+                    mistakes: "Estourar (superexpor) o céu completamente branco apenas para clarear um assunto na sombra.",
+                    assignment: "Encontre uma cena com alto contraste e exponha para os realces.", showSimulator: false,
+                    challenges: [
+                        { type: 'dragdrop', wordBank: ["Realces", "Sombras", "Meios-tons"], parts: ["Expor para os ", {answer: "Realces"}, " brilhantes muitas vezes transformará as áreas mais escuras em silhuetas profundas."] },
+                        { type: 'checkbox', question: "Se você olhar para o histograma da sua câmera e todos os dados estiverem empurrados inteiramente para a borda esquerda, o que isso significa?", options: [{text: "A imagem está severamente subexposta (muito escura)", correct: true}, {text: "A imagem está perfeitamente exposta", correct: false}, {text: "A imagem está severamente superexposta (muito brilhante)", correct: false}, {text: "A imagem tem contraste perfeito", correct: false}] }
+                    ]
+                },
+                { week: 8, title: "Lições de Cores", icon: "palette",
+                    theory: "As cores evocam emoções poderosas. Cores quentes avançam em direção ao espectador, cores frias recuam. Usar cores complementares cria tensão visual.",
+                    steps: [
+                        "Olhe para uma roda de cores. Identifique cores complementares como Azul e Laranja.",
+                        "Encontre uma cena onde essas duas cores existam naturalmente juntas.",
+                        "Enquadre sua foto para excluir cores perturbadoras e não relacionadas.",
+                        "Certifique-se de que seu Balanço de Branco esteja configurado corretamente."
+                    ],
+                    whyItMatters: "A gradação de cores é o que dá aos filmes cinematográficos seu visual distinto. Entender a teoria das cores permite construir um estilo visual coeso.",
+                    proTip: "Fotografe em formato RAW para poder ajustar perfeitamente o Balanço de Branco mais tarde na edição, sem perder nenhuma qualidade de imagem.",
+                    mistakes: "Misturar luz de tungstênio laranja interna com a luz do dia azul da janela, causando tons de cores estranhos nos rostos.",
+                    assignment: "Crie uma fotografia onde apenas duas cores complementares dominem todo o enquadramento.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "Qual dos seguintes é um par de cores complementares clássico?", options: [{text: "Azul e Laranja", correct: true}, {text: "Vermelho e Rosa", correct: false}, {text: "Verde e Amarelo", correct: false}, {text: "Preto e Branco", correct: false}] },
+                        { type: 'dropdown', parts: ["Ajustar o ", {options: ["ISO", "Balanço de Branco", "Abertura", "Obturador"], answer: "Balanço de Branco"}, " garante que os objetos brancos pareçam verdadeiramente brancos sob diferentes fontes de luz."] }
+                    ]
+                },
+                { week: 9, title: "Pouca Luz", icon: "moon",
+                    theory: "Quando a luz ambiente cai, você deve compensar abrindo sua abertura, diminuindo a velocidade do obturador ou aumentando o seu ISO.",
+                    steps: [
+                        "Abra sua abertura para o número mais baixo (ex: f/1.8).",
+                        "Diminua a velocidade do obturador, mas mantenha-a rápida o suficiente para evitar trepidação da mão (ex: 1/60s).",
+                        "Se a imagem ainda estiver muito escura, aumente o ISO (ex: 1600 ou 3200).",
+                        "Alternativamente, use um tripé para poder manter o ISO baixo."
+                    ],
+                    whyItMatters: "A fotografia noturna revela um mundo invisível a olho nu. Capturar trilhas de luz de carros ou a Via Láctea requer entender os limites da sua câmera.",
+                    proTip: "Se você não tiver um tripé, encoste-se em uma parede ou árvore, encolha os cotovelos e controle sua respiração para manter a câmera firme.",
+                    mistakes: "Usar o pequeno flash pop-up da câmera para tentar iluminar um palco de concerto que está a 100 metros de distância.",
+                    assignment: "Tire uma foto noturna interna usando apenas a luz ambiente. Aumente o seu ISO.", showSimulator: false,
+                    challenges: [
+                        { type: 'dragdrop', wordBank: ["Ruído", "Borrão", "Nitidez", "Contraste"], parts: ["Aumentar muito o seu ISO em pouca luz introduzirá grãos digitais, também conhecidos como ", {answer: "Ruído"}, "."] },
+                        { type: 'checkbox', question: "Qual ferramenta é absolutamente essencial para tirar fotos de longa exposição (como 30 segundos) à noite?", options: [{text: "Um tripé resistente", correct: true}, {text: "Um flash potente", correct: false}, {text: "Um filtro ND", correct: false}, {text: "Uma lente macro", correct: false}] }
+                    ]
+                },
+                { week: 10, title: "O Projeto Final", icon: "check-circle",
+                    theory: "A fotografia é, em última análise, sobre contar histórias. Uma série de imagens coesas é muito mais poderosa do que uma única foto desconectada.",
+                    steps: [
+                        "Escolha um assunto único e específico (um padeiro local, uma rua, um hobby).",
+                        "Tire uma 'Foto de Estabelecimento' (grande angular para mostrar o contexto).",
+                        "Tire 'Fotos de Detalhes' (closes de mãos, ferramentas).",
+                        "Tire um 'Retrato' (o personagem principal).",
+                        "Edite as 5 imagens com a mesma gradação de cores."
+                    ],
+                    whyItMatters: "É aqui que as habilidades técnicas encontram a visão artística. Criar um ensaio fotográfico ensina você a pensar como um diretor.",
+                    proTip: "Edite seu trabalho impiedosamente. É infinitamente melhor mostrar um portfólio deslumbrante de 5 imagens do que um álbum medíocre de 50 imagens.",
+                    mistakes: "Incluir imagens que não se encaixam na narrativa apenas porque 'foi uma foto legal'.",
+                    assignment: "Crie um ensaio fotográfico de 5 imagens sobre um único assunto. Garanta uma edição consistente.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "Qual é tipicamente o propósito de uma 'foto de estabelecimento' em um ensaio fotográfico?", options: [{text: "Estabelecer a cena e fornecer contexto", correct: true}, {text: "Mostrar detalhes em close extremo", correct: false}, {text: "Testar o foco da câmera", correct: false}, {text: "Limpar a lente", correct: false}] },
+                        { type: 'dropdown', parts: ["Para que um ensaio fotográfico pareça coeso, as imagens devem compartilhar um estilo consistente de ", {options: ["Gradação de Cores", "Distância Focal", "Abertura", "Nome do Assunto"], answer: "Gradação de Cores"}, "."] }
+                    ]
+                }
             ]
         },
         es: {
@@ -583,12 +753,92 @@
                         { type: 'dragdrop', wordBank: ["Panning", "Congelado", "Foco", "Zoom"], parts: ["Mover la cámara siguiendo a un sujeto a baja velocidad se llama ", {answer: "Panning"}, "."] }
                     ]
                 },
-                { week: 5, title: "Regla de los Tercios", icon: "image", theory: "Divide tu marco en una cuadrícula de 3x3.", showSimulator: false },
-                { week: 6, title: "Luz Natural", icon: "sun", theory: "La Golden Hour proporciona luz suave.", showSimulator: false },
-                { week: 7, title: "Contraste", icon: "aperture", theory: "Es la relación entre las luces brillantes y las sombras oscuras.", showSimulator: false },
-                { week: 8, title: "Color", icon: "palette", theory: "Los colores evocan emociones.", showSimulator: false },
-                { week: 9, title: "Poca Luz", icon: "moon", theory: "Debes compensar la falta de luz.", showSimulator: false },
-                { week: 10, title: "Proyecto Final", icon: "check-circle", theory: "La fotografía trata de contar historias.", showSimulator: false }
+                { week: 6, title: "Luz Natural", icon: "sun",
+                    theory: "La luz cambia drásticamente a lo largo del día. La 'Golden Hour' proporciona una luz suave, cálida y direccional, mientras que la luz del mediodía es dura y contrastada.",
+                    steps: [
+                        "Planifica tus sesiones en torno al sol. Averigua cuándo sale y se pone el sol.",
+                        "Dispara durante la Golden Hour (primera o última hora de luz) para obtener sombras dramáticas.",
+                        "Si disparas al mediodía, busca 'sombra abierta' bajo un árbol o edificio.",
+                        "Observa cómo la dirección de la luz cambia el estado de ánimo del sujeto."
+                    ],
+                    whyItMatters: "Fotografía significa literalmente escribir con luz. La cámara más cara del mundo no puede hacer que un sujeto se vea bien con una luz terrible. La luz es tu medio principal.",
+                    proTip: "Usa un reflector 5 en 1 económico para rebotar una luz suave y hermosa en la cara sombreada de tu sujeto.",
+                    mistakes: "Hacer retratos al mediodía, lo que provoca 'ojos de mapache' (sombras oscuras bajo los ojos y la nariz).",
+                    assignment: "Toma una foto del mismo sujeto al mediodía y otra durante la golden hour.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "¿Qué condición climática es generalmente mejor para capturar retratos uniformes y sin sombras al aire libre?", options: [{text: "Nublado / Cubierto", correct: true}, {text: "Sol directo al mediodía", correct: false}, {text: "Noche cerrada", correct: false}, {text: "Durante un huracán", correct: false}] },
+                        { type: 'dropdown', parts: ["La hora justo después del amanecer y justo antes del atardecer se llama ", {options: ["Blue Hour", "Golden Hour", "Magic Minute", "Solar Noon"], answer: "Golden Hour"}, "."] }
+                    ]
+                },
+                { week: 7, title: "Logrando el Contraste", icon: "aperture",
+                    theory: "El contraste es la relación visual entre las luces más brillantes y las sombras más oscuras de tu foto.",
+                    steps: [
+                        "Busca escenas con sombras profundas y parches de luz brillante.",
+                        "Usa el modo 'Medición Puntual' (Spot Metering) de tu cámara.",
+                        "Mide la exposición para la parte más brillante de la escena.",
+                        "Deja que el resto de la escena caiga en sombras profundas de forma natural."
+                    ],
+                    whyItMatters: "El alto contraste (claroscuro) crea drama y misterio. El bajo contraste crea un ambiente suave y etéreo. Controlar el contraste es controlar la emoción.",
+                    proTip: "Expón para las luces para preservar los detalles del cielo y deja que las sombras creen una silueta dramática. Los cielos blancos quemados se pierden para siempre.",
+                    mistakes: "Quemar (sobreexponer) el cielo completamente blanco solo para iluminar a un sujeto en la sombra.",
+                    assignment: "Busca una escena con alto contraste y expón para las luces.", showSimulator: false,
+                    challenges: [
+                        { type: 'dragdrop', wordBank: ["Luces", "Sombras", "Medios Tonos"], parts: ["Exponer para las ", {answer: "Luces"}, " brillantes a menudo convertirá las áreas oscuras en siluetas profundas."] },
+                        { type: 'checkbox', question: "Si miras el histograma de tu cámara y todos los datos están desplazados hacia el borde izquierdo, ¿qué significa?", options: [{text: "La imagen está muy subexpuesta (demasiado oscura)", correct: true}, {text: "La imagen está perfectamente expuesta", correct: false}, {text: "La imagen está muy sobreexpuesta (demasiado brillante)", correct: false}, {text: "La imagen tiene un contraste perfecto", correct: false}] }
+                    ]
+                },
+                { week: 8, title: "Lecciones de Color", icon: "palette",
+                    theory: "Los colores evocan emociones poderosas. Los colores cálidos avanzan hacia el espectador, los fríos retroceden. El uso de colores complementarios crea tensión visual.",
+                    steps: [
+                        "Mira una rueda de colores. Identifica colores complementarios como el Azul y el Naranja.",
+                        "Busca una escena donde estos dos colores coexistan de forma natural.",
+                        "Encuadra tu toma para excluir colores distractores y no relacionados.",
+                        "Asegúrate de que el Balance de Blancos esté configurado correctamente."
+                    ],
+                    whyItMatters: "La gradación de color es lo que da a las películas cinematográficas su aspecto distintivo. Entender la teoría del color te permite construir un estilo visual cohesivo.",
+                    proTip: "Dispara en formato RAW para poder ajustar perfectamente el Balance de Blancos en la edición sin perder calidad de imagen.",
+                    mistakes: "Mezclar luz naranja de tungsteno en interiores con la luz azul del día, provocando tonos extraños en los rostos.",
+                    assignment: "Crea una fotografía donde solo dos colores complementarios dominen todo el encuadramento.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "¿Cuál de los siguientes es un par de colores complementarios clásico?", options: [{text: "Azul y Naranja", correct: true}, {text: "Rojo y Rosa", correct: false}, {text: "Verde y Amarillo", correct: false}, {text: "Blanco y Negro", correct: false}] },
+                        { type: 'dropdown', parts: ["Ajustar el ", {options: ["ISO", "Balance de Blancos", "Apertura", "Obturador"], answer: "Balance de Blancos"}, " asegura que los objetos blancos parezcan realmente blancos bajo diferentes luces."] }
+                    ]
+                },
+                { week: 9, title: "Poca Luz", icon: "moon",
+                    theory: "Cuando la luz ambiental disminuye, debes compensarla abriendo la apertura, reduciendo la velocidad de obturación o aumentando el ISO.",
+                    steps: [
+                        "Abre la apertura al número más bajo (ej. f/1.8).",
+                        "Reduce la velocidad de obturación, pero mantenla lo suficientemente rápida para evitar trepidación (ej. 1/60s).",
+                        "Si la imagen sigue siendo oscura, sube el ISO (ej. 1600 o 3200).",
+                        "Como alternativa, usa un trípode para poder mantener el ISO bajo."
+                    ],
+                    whyItMatters: "La fotografía nocturna revela un mundo invisible al ojo humano. Capturar estelas de luz de coches o la Vía Láctea requiere conocer los límites de tu cámara.",
+                    proTip: "Si no tienes trípode, apóyate contra una pared, mete los codos y controla tu respiración para mantener la cámara estable.",
+                    mistakes: "Usar el pequeño flash de la cámara para intentar iluminar un escenario que está a 100 metros.",
+                    assignment: "Toma una foto nocturna en interiores usando solo luz ambiental. Sube el ISO.", showSimulator: false,
+                    challenges: [
+                        { type: 'dragdrop', wordBank: ["Ruido", "Desenfoque", "Nitidez", "Contraste"], parts: ["Subir mucho el ISO con poca luz introducirá grano digital, también conocido como ", {answer: "Ruido"}, "."] },
+                        { type: 'checkbox', question: "¿Qué herramienta es esencial para tomar fotos de larga exposición (como 30 segundos) por la noche?", options: [{text: "Un trípode robusto", correct: true}, {text: "Un flash potente", correct: false}, {text: "Un filtro ND", correct: false}, {text: "Un objetivo macro", correct: false}] }
+                    ]
+                },
+                { week: 10, title: "Proyecto Final", icon: "check-circle",
+                    theory: "La fotografía trata, en última instancia, de contar historias. Una serie de imágenes cohesivas es mucho más poderosa que una sola toma desconectada.",
+                    steps: [
+                        "Elige un tema único (un panadero local, una calle, un hobby).",
+                        "Toma una 'Foto de Establecimiento' (gran angular para mostrar el contexto).",
+                        "Tire 'Fotos de Detalle' (primeros planos de manos, herramientas).",
+                        "Toma un 'Retrato' (el personaje principal).",
+                        "Edita las 5 imágenes con la misma gradación de color."
+                    ],
+                    whyItMatters: "Aquí es donde las habilidades técnicas se encuentran con la visión artística. Crear un ensayo fotográfico te enseña a pensar como un director.",
+                    proTip: "Edita tu trabajo sin piedad. Es infinitamente mejor mostrar un portafolio de 5 imágenes impresionantes que un álbum mediocre de 50.",
+                    mistakes: "Incluir imágenes que no encajan en la narrativa solo porque 'era una foto genial'.",
+                    assignment: "Crea un ensayo fotográfico de 5 imágenes sobre un solo tema. Asegura una edición consistente.", showSimulator: false,
+                    challenges: [
+                        { type: 'checkbox', question: "¿Cuál es normalmente el propósito de una 'foto de establecimiento' en un ensayo fotográfico?", options: [{text: "Situar la escena y proporcionar contexto", correct: true}, {text: "Mostrar detalles extremos", correct: false}, {text: "Probar el enfoque", correct: false}, {text: "Limpiar la lente", correct: false}] },
+                        { type: 'dropdown', parts: ["Para que un ensayo fotográfico sea cohesivo, las imágenes deben compartir un estilo consistente de ", {options: ["Gradación de Color", "Distancia Focal", "Apertura", "Nombre del Sujeto"], answer: "Gradación de Color"}, "."] }
+                    ]
+                }
             ]
         }
     };
@@ -792,6 +1042,87 @@
         if (select.value === answerStr) { select.className = "inline-select success"; } else { select.className = "inline-select error"; setTimeout(() => { select.className = "inline-select"; select.value = ""; }, 800); }
     };
 
+    // --- ENHANCED DRAG & DROP (POINTER EVENTS) ---
+    let dragGhost = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    window.handlePointerDown = function(e) {
+        const el = e.target.closest('.word-pill');
+        if (!el) return;
+
+        state.draggedWord = el.dataset.word;
+        el.classList.add('dragging');
+        
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+
+        // Create ghost element
+        dragGhost = el.cloneNode(true);
+        dragGhost.classList.remove('dragging');
+        dragGhost.classList.add('ghost');
+        document.body.appendChild(dragGhost);
+        
+        const rect = el.getBoundingClientRect();
+        dragGhost.style.width = rect.width + 'px';
+        dragGhost.style.height = rect.height + 'px';
+        dragGhost.style.left = rect.left + 'px';
+        dragGhost.style.top = rect.top + 'px';
+
+        el.setPointerCapture(e.pointerId);
+    };
+
+    window.handlePointerMove = function(e) {
+        if (!dragGhost) return;
+
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        
+        const el = e.target.closest('.word-pill');
+        const rect = el.getBoundingClientRect();
+        
+        dragGhost.style.left = (rect.left + dx) + 'px';
+        dragGhost.style.top = (rect.top + dy) + 'px';
+
+        // Find potential drop target
+        const dropTarget = document.elementFromPoint(e.clientX, e.clientY)?.closest('.inline-blank');
+        
+        // Clear previous drag-over states
+        document.querySelectorAll('.inline-blank.drag-over').forEach(b => {
+            if (b !== dropTarget) b.classList.remove('drag-over');
+        });
+        
+        if (dropTarget && !dropTarget.classList.contains('success')) {
+            dropTarget.classList.add('drag-over');
+        }
+    };
+
+    window.handlePointerUp = function(e) {
+        if (!dragGhost) return;
+
+        const el = e.target.closest('.word-pill');
+        el.classList.remove('dragging');
+        
+        const dropTarget = document.elementFromPoint(e.clientX, e.clientY)?.closest('.inline-blank');
+        const expectedAnswer = dropTarget?.dataset.answer;
+
+        if (dropTarget && !dropTarget.classList.contains('success')) {
+            dropTarget.classList.remove('drag-over');
+            if (state.draggedWord === expectedAnswer) {
+                dropTarget.textContent = state.draggedWord;
+                dropTarget.className = "inline-blank success";
+            } else {
+                dropTarget.classList.add('error');
+                setTimeout(() => dropTarget.classList.remove('error'), 400);
+            }
+        }
+
+        dragGhost.remove();
+        dragGhost = null;
+        state.draggedWord = null;
+        el.releasePointerCapture(e.pointerId);
+    };
+
     window.handleDragStart = function(e) { state.draggedWord = e.target.dataset.word; e.target.classList.add('dragging'); };
     window.handleDragEnd = function(e) { e.target.classList.remove('dragging'); state.draggedWord = null; };
     window.handleDragOver = function(e) { e.preventDefault(); if(!e.target.classList.contains('success')) e.target.classList.add('drag-over'); };
@@ -842,7 +1173,7 @@
                                     <i data-lucide="grip-horizontal" class="w-4 h-4"></i> ${t.ui.wordBank}
                                 </p>
                                 <div class="flex flex-wrap justify-center gap-2">
-                                    ${q.wordBank.map(word => `<div draggable="true" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)" data-word="${word}" class="word-pill border border-zinc-700 bg-zinc-800 text-zinc-300 font-mono text-sm px-3 py-1.5 rounded-md shadow-sm select-none">${word}</div>`).join('')}
+                                    ${q.wordBank.map(word => `<div draggable="true" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)" onpointerdown="handlePointerDown(event)" onpointermove="handlePointerMove(event)" onpointerup="handlePointerUp(event)" data-word="${word}" class="word-pill border border-zinc-700 bg-zinc-800 text-zinc-300 font-mono text-sm px-3 py-1.5 rounded-md shadow-sm select-none">${word}</div>`).join('')}
                                 </div>
                             </div>`;
                 }
@@ -881,7 +1212,7 @@
                                          </select>`;
                         }
                         else if (q.type === 'dragdrop') {
-                            html += `<span class="inline-blank" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${part.answer}')">...</span>`;
+                            html += `<span class="inline-blank" data-answer="${part.answer}" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${part.answer}')">...</span>`;
                         }
                     });
                     html += `</p>`;
